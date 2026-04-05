@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>杰出科学家 - 中国古代建筑成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="transition.css" rel="stylesheet">
+    <link href="按钮风格.css" rel="stylesheet">
+    <link href="按钮2.css" rel="stylesheet">
+    <link href="卡片风格.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#3E2723',
+                        light: '#F5F5DC'
+                    },
+                    fontFamily: {
+                        traditional: ['SimSun', 'STSong', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-10px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        }
+    </style>
+</head>
+<body class="font-traditional fade-in" style="background-image: url('背景4.jpg'); background-size: cover; background-attachment: fixed; background-repeat: no-repeat; background-color: transparent;">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <nav class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="px-4 py-3" style="width:100%; box-sizing:border-box;">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2 shrink-0">
+                    <i class="fa fa-pagelines text-2xl"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-3 items-center ml-auto">
+                    <a href="achievements.html" class="animated-button">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">首页</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                    <a href="achievements-detail.html" class="animated-button">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">建筑成就</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                    <a href="scientists-detail.html" class="animated-button active">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">杰出科学家</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                    <a href="works-detail.html" class="animated-button">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">建筑著作</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                    <a href="culture-detail.html" class="animated-button">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">建筑文化</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                    <a href="data-visualization.html" class="animated-button">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <span class="text">数据可视化</span>
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                        <div class="circle"></div>
+                    </a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="button">
+                        <div>
+                            <div>
+                                <div><i class="fa fa-bars"></i></div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-2">
+                <a href="achievements.html" class="button">
+                    <div>
+                        <div>
+                            <div>首页</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="achievements-detail.html" class="button">
+                    <div>
+                        <div>
+                            <div>建筑成就</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="scientists-detail.html" class="button">
+                    <div>
+                        <div>
+                            <div>杰出科学家</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="works-detail.html" class="button">
+                    <div>
+                        <div>
+                            <div>建筑著作</div>
+                        </div>
+                    </div>
+                </a>
+                <a href="culture-detail.html" class="button">
+                    <div>
+                        <div>
+                            <div>建筑文化</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 杰出科学家 -->
+    <section id="scientists" class="py-16 bg-transparent">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-primary mb-4">中国古代建筑领域杰出科学家</h2>
+                <div class="w-24 h-1 bg-accent mx-auto"></div>
+                <p class="mt-4 text-gray-600 max-w-2xl mx-auto">这些科学家为中国古代建筑的发展做出了卓越贡献，他们的精神值得我们弘扬。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 科学家卡片 1 -->
+                <div class="parent">
+                    <div class="card">
+                        <div class="content-box">
+                            <div class="w-40 h-40 mx-auto mb-6">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ancient%20chinese%20architect%20scholar%20yuwenkai%20traditional%20portrait&image_size=portrait_4_3" alt="宇文恺" class="w-full h-full object-cover rounded-full border-4 border-[#3E2723]">
+                            </div>
+                            <h3 class="card-title text-center">宇文恺</h3>
+                            <p class="card-content text-center">隋朝建筑家，设计了大兴城（今西安）和洛阳城，制定了严格的城市规划制度。</p>
+                            <a href="yuwenkai.html" class="see-more text-center block mx-auto mt-4">了解更多</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 科学家卡片 2 -->
+                <div class="parent">
+                    <div class="card">
+                        <div class="content-box">
+                            <div class="w-40 h-40 mx-auto mb-6">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ancient%20chinese%20bridge%20expert%20lichun%20traditional%20portrait&image_size=portrait_4_3" alt="李春" class="w-full h-full object-cover rounded-full border-4 border-[#3E2723]">
+                            </div>
+                            <h3 class="card-title text-center">李春</h3>
+                            <p class="card-content text-center">隋朝桥梁专家，设计建造了赵州桥，这是世界上现存最古老的石拱桥。</p>
+                            <a href="lichun.html" class="see-more text-center block mx-auto mt-4">了解更多</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 科学家卡片 3 -->
+                <div class="parent">
+                    <div class="card">
+                        <div class="content-box">
+                            <div class="w-40 h-40 mx-auto mb-6">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ancient%20chinese%20architect%20lijie%20traditional%20portrait&image_size=portrait_4_3" alt="李诫" class="w-full h-full object-cover rounded-full border-4 border-[#3E2723]">
+                            </div>
+                            <h3 class="card-title text-center">李诫</h3>
+                            <p class="card-content text-center">北宋建筑家，编著《营造法式》，这是中国古代最完整的建筑技术专著。</p>
+                            <a href="lijie.html" class="see-more text-center block mx-auto mt-4">了解更多</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 科学家卡片 4 -->
+                <div class="parent">
+                    <div class="card">
+                        <div class="content-box">
+                            <div class="w-40 h-40 mx-auto mb-6">
+                                <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=ancient%20chinese%20architect%20kuaixiang%20traditional%20portrait&image_size=portrait_4_3" alt="蒯祥" class="w-full h-full object-cover rounded-full border-4 border-[#3E2723]">
+                            </div>
+                            <h3 class="card-title text-center">蒯祥</h3>
+                            <p class="card-content text-center">明代建筑家，参与设计建造了北京故宫，被誉为"蒯鲁班"。</p>
+                            <a href="kuaixiang.html" class="see-more text-center block mx-auto mt-4">了解更多</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-pagelines text-2xl text-accent"></i>
+                        <h3 class="text-xl font-bold">中国古代建筑成就</h3>
+                    </div>
+                    <p class="mt-2 text-secondary">弘扬中华优秀自然科学成就</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="achievements.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-home text-xl"></i>
+                    </a>
+                    <a href="achievements-detail.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-building text-xl"></i>
+                    </a>
+                    <a href="scientists-detail.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-user text-xl"></i>
+                    </a>
+                    <a href="works-detail.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-book text-xl"></i>
+                    </a>
+                    <a href="culture-detail.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-pagelines text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-secondary text-center text-sm">
+                <p>© 2026 中国古代建筑成就 | 弘扬中华优秀传统文化</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+    <script src="transition.js"></script>
+</body>
+</html>

@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国古代建筑文化新闻</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 按钮风格 -->
+    <link href="按钮风格.css" rel="stylesheet">
+    <link href="按钮2.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            100: '#F5F2EB',
+                            200: '#D4C8B8',
+                            300: '#8C6C4A',
+                            400: '#70583E',
+                            500: '#2A4359',
+                        },
+                        dark: '#1A2026',
+                    },
+                    fontFamily: {
+                        'chinese': ['"Noto Serif SC"', '"Source Han Serif SC"', 'serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0,0,0,0.15), 0 4px 6px -2px rgba(0,0,0,0.08)',
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow { text-shadow: 1px 1px 2px rgba(0,0,0,0.1); }
+            .border-bottom-short { width:50px; height:1px; background-color:theme('colors.primary.300'); margin-top:0.5rem; }
+            .card-lift { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+            .card-lift:hover { transform: translateY(-5px); box-shadow: theme('boxShadow.card-hover'); }
+            .modal-animation { transition: opacity 0.3s ease, transform 0.3s ease; }
+            .comment-animation { transition: max-height 0.4s ease, opacity 0.4s ease; overflow:hidden; }
+            .tag-badge { display:inline-flex; align-items:center; padding:2px 10px; border-radius:9999px; font-size:0.72rem; font-weight:600; }
+        }
+    </style>
+    <style>
+        /* ── 页面进入动画 ── */
+        body { opacity:0; transform:scale(0.97); filter:blur(4px); transition:opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease; }
+        .fade-in { opacity:1; transform:scale(1); filter:blur(0); }
+        .fade-out { opacity:0; transform:scale(0.97); filter:blur(4px); }
+
+        /* ── 页面切换遮罩 ── */
+        .page-transition {
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:linear-gradient(135deg,#2d2d2d 0%,#1a1a1a 100%);
+            z-index:9999; opacity:0; transform:scale(0);
+            transform-origin:var(--x,50%) var(--y,50%);
+            transition:opacity 1.5s cubic-bezier(0.16,1,0.3,1), transform 1.5s cubic-bezier(0.16,1,0.3,1);
+            pointer-events:none; overflow:hidden;
+        }
+        .page-transition::before {
+            content:''; position:absolute; inset:0;
+            background-image:linear-gradient(rgba(100,100,100,0.3) 1px,transparent 1px),linear-gradient(90deg,rgba(100,100,100,0.3) 1px,transparent 1px);
+            background-size:50px 50px; z-index:1; animation:gridMove 2s linear infinite;
+        }
+        .page-transition::after {
+            content:''; position:absolute; inset:0;
+            background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(200,200,200,0.6) 0%,transparent 70%);
+            z-index:2; animation:pulse 1.5s ease-out infinite;
+        }
+        .page-transition.active { opacity:1; transform:scale(1.5); pointer-events:all; }
+        .page-transition.loaded { opacity:0; transform:scale(0); }
+        @keyframes gridMove { 0%{transform:translate(0,0)} 100%{transform:translate(50px,50px)} }
+        @keyframes pulse { 0%{transform:scale(0.5);opacity:0.8} 100%{transform:scale(1);opacity:0} }
+
+        /* ── 新闻卡片图片 ── */
+        .news-img-wrap { position:relative; overflow:hidden; }
+        .news-img-wrap img { width:100%; height:100%; object-fit:cover; transition:transform 0.55s ease; }
+        .news-img-wrap:hover img { transform:scale(1.08); }
+        .news-img-overlay {
+            position:absolute; inset:0;
+            background:linear-gradient(to top,rgba(0,0,0,0.65) 0%,transparent 55%);
+            opacity:0; transition:opacity 0.35s;
+            display:flex; align-items:flex-end; padding:14px;
+        }
+        .news-img-wrap:hover .news-img-overlay { opacity:1; }
+
+        /* ── card-inner 自适应高度布局 ── */
+        .news-card .card-inner {
+            display: flex;
+            flex-direction: row;
+        }
+        .news-card .card-inner .news-img-wrap {
+            width: 38%;
+            flex-shrink: 0;
+            min-height: 200px;
+        }
+        .news-card .card-inner .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* 移动端竖排 */
+        @media (max-width: 767px) {
+            .news-card .card-inner { flex-direction: column; }
+            .news-card .card-inner .news-img-wrap { width: 100%; min-height: 200px; }
+        }
+
+        /* ── 标签 ── */
+        .tag-protect { background:#e8f4f0; color:#2a7a5a; }
+        .tag-heritage { background:#f0edf9; color:#5e3ab5; }
+        .tag-digital  { background:#e8f0fb; color:#2a559f; }
+        .tag-law      { background:#fff4e6; color:#b55d10; }
+        .tag-repair   { background:#fdf0f0; color:#b52a2a; }
+
+        /* ── 进度条 ── */
+        .read-progress {
+            position:fixed; top:0; left:0; height:3px; width:0;
+            background:linear-gradient(to right,#8C6C4A,#2A4359);
+            z-index:10000; transition:width 0.1s;
+        }
+
+        /* ── 评论区 ── */
+        .comment-section { max-height:0; opacity:0; }
+        .comment-section.open { max-height:600px; opacity:1; }
+
+        /* ── 点赞动画 ── */
+        @keyframes heartPop {
+            0%{transform:scale(1)} 40%{transform:scale(1.4)} 70%{transform:scale(0.9)} 100%{transform:scale(1)}
+        }
+        .heart-pop { animation:heartPop 0.4s ease; }
+
+        /* ── 搜索框 ── */
+        .search-input:focus { box-shadow:0 0 0 3px rgba(140,108,74,0.25); }
+
+        /* ── 右侧排行悬浮高亮 ── */
+        .rank-item { cursor:pointer; border-left:3px solid transparent; transition:all 0.25s; }
+        .rank-item:hover { border-left-color:#8C6C4A; background:#faf7f3; padding-left:10px; }
+
+        /* ── 分类筛选按钮 ── */
+        .filter-btn { transition:all 0.2s; }
+        .filter-btn.active, .filter-btn:hover {
+            background:#8C6C4A; color:#fff; border-color:#8C6C4A;
+        }
+
+        /* ── Toast ── */
+        #toast {
+            position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px);
+            background:rgba(30,30,30,0.9); color:#fff; padding:10px 24px;
+            border-radius:24px; font-size:0.9rem; opacity:0;
+            transition:opacity 0.3s, transform 0.3s; z-index:20000; pointer-events:none;
+        }
+        #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        /* ── 回到顶部 ── */
+        #backTop {
+            position:fixed; bottom:32px; right:28px; width:42px; height:42px;
+            background:#8C6C4A; color:#fff; border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            box-shadow:0 4px 12px rgba(0,0,0,0.2); cursor:pointer;
+            opacity:0; transform:translateY(10px);
+            transition:opacity 0.3s, transform 0.3s; z-index:5000;
+        }
+        #backTop.show { opacity:1; transform:translateY(0); }
+        #backTop:hover { background:#70583E; }
+    </style>
+</head>
+<body class="min-h-screen" style="background-image:url('背景1.jpg');background-size:cover;background-attachment:fixed;background-repeat:no-repeat;">
+    <!-- 阅读进度条 -->
+    <div class="read-progress" id="readProgress"></div>
+    <!-- 页面过渡遮罩 -->
+    <div class="page-transition"></div>
+
+    <!-- ══ 顶部导航 ══ -->
+    <header class="shadow-sm py-3 sticky top-0 z-50" style="background-color:#8B4513;">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <a href="achievements.html" class="animated-button" title="返回首页">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                    <span class="text">首页</span>
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                    <div class="circle"></div>
+                </a>
+                <div class="w-8 h-8 flex items-center justify-center opacity-60">
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="2" stroke="#D4AF37" stroke-width="1.5"/><path d="M16 2V30" stroke="#D4AF37" stroke-width="1.5"/><path d="M2 16H30" stroke="#D4AF37" stroke-width="1.5"/><path d="M8 8L24 24" stroke="#D4AF37" stroke-width="1.5"/><path d="M24 8L8 24" stroke="#D4AF37" stroke-width="1.5"/></svg>
+                </div>
+                <h1 class="text-xl md:text-2xl font-bold font-chinese" style="color:#F5E8B0;font-family:'Noto Serif SC','SimSun',serif;letter-spacing:0.1em;">中国古代建筑文化新闻</h1>
+            </div>
+            <a href="data-visualization.html" class="animated-button">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                <span class="text">数据可视化</span>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+                <div class="circle"></div>
+            </a>
+        </div>
+    </header>
+
+    <!-- ══ 主体 ══ -->
+    <main class="container mx-auto px-4 py-8">
+
+        <!-- 搜索 + 筛选栏 -->
+        <div class="mb-6 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <div class="relative flex-1 max-w-md">
+                <input id="searchInput" type="text" placeholder="搜索新闻标题…"
+                    class="search-input w-full pl-10 pr-4 py-2 rounded-full border border-primary-200 bg-white bg-opacity-90 text-dark text-sm focus:outline-none">
+                <i class="fa fa-search absolute left-3 top-1/2 -translate-y-1/2 text-primary-200"></i>
+            </div>
+            <div class="flex flex-wrap gap-2" id="filterBtns">
+                <button class="filter-btn active px-4 py-1 rounded-full border border-primary-200 text-sm bg-white bg-opacity-80 text-dark" data-tag="all">全部</button>
+                <button class="filter-btn px-4 py-1 rounded-full border border-primary-200 text-sm bg-white bg-opacity-80 text-dark" data-tag="修缮">修缮</button>
+                <button class="filter-btn px-4 py-1 rounded-full border border-primary-200 text-sm bg-white bg-opacity-80 text-dark" data-tag="遗产">遗产</button>
+                <button class="filter-btn px-4 py-1 rounded-full border border-primary-200 text-sm bg-white bg-opacity-80 text-dark" data-tag="数字化">数字化</button>
+                <button class="filter-btn px-4 py-1 rounded-full border border-primary-200 text-sm bg-white bg-opacity-80 text-dark" data-tag="法规">法规</button>
+            </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- ── 左侧新闻列表 ── -->
+            <div class="lg:w-7/10">
+                <h2 class="text-xl font-bold text-primary-500 mb-6 font-chinese flex items-center gap-2">
+                    <span class="w-1 h-6 rounded-full inline-block" style="background:#8C6C4A;"></span>最新资讯
+                </h2>
+                <div class="space-y-6" id="newsList">
+
+                    <!-- ★ 卡片 1：故宫太和殿 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="1" data-tags="修缮">
+                        <div class="card-inner">
+                            <div class="news-img-wrap">
+                                <img src="故宫太和殿.jpg" alt="故宫太和殿修复工程">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-repair">修缮</span>
+                                        <span class="tag-badge" style="background:#fff3cd;color:#856404;">故宫</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-12-15</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">故宫太和殿修复工程完成，重现清代皇家建筑精华</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">经过为期三年的精心修复，故宫太和殿主体工程已全部完成，重现了清代皇家建筑的精华。此次修复采用传统工艺与现代技术相结合的方法，确保了古建筑的历史真实性和结构安全性。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg px-3 py-2 text-center border border-amber-100">
+                                            <div class="text-lg font-bold text-amber-700">3年</div>
+                                            <div class="text-xs text-amber-600">修复周期</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg px-3 py-2 text-center border border-blue-100">
+                                            <div class="text-lg font-bold text-blue-700">200+</div>
+                                            <div class="text-xs text-blue-600">工匠参与</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg px-3 py-2 text-center border border-green-100">
+                                            <div class="text-lg font-bold text-green-700">98%</div>
+                                            <div class="text-xs text-green-600">完成度</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#传统工艺</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#数字化保护</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#文化遗产</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="1" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="1">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">128</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="1">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">32</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="故宫太和殿修复工程完成，重现清代皇家建筑精华">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div><!-- /card-body -->
+                        </div><!-- /card-inner -->
+                        <!-- 评论区 -->
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-amber-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">古建筑爱好者</span><span class="text-xs text-gray-400">2025-12-16</span></div>
+                                            <p class="text-xs text-gray-600">太和殿是故宫的核心建筑，修复工作做得非常细致，值得称赞！</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-blue-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">文化学者</span><span class="text-xs text-gray-400">2025-12-17</span></div>
+                                            <p class="text-xs text-gray-600">传统工艺与现代技术的结合是古建筑保护的重要方向，希望这种方法能在更多项目中应用。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ★ 卡片 2：苏州园林 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="2" data-tags="遗产">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="news-img-wrap md:w-2/5 h-56 md:h-auto flex-shrink-0">
+                                <img src="苏州园林文化遗产.jpg" alt="苏州园林文化遗产">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-heritage">遗产</span>
+                                        <span class="tag-badge" style="background:#e6f7f0;color:#0d7a4e;">苏州</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-11-20</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">苏州园林列入世界文化遗产20周年，保护成果显著</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">今年是苏州园林列入世界文化遗产20周年，20年来通过科学规划、精细管理，使古典园林得到了有效保护和合理利用。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-emerald-50 to-green-50 rounded-lg px-3 py-2 text-center border border-emerald-100">
+                                            <div class="text-lg font-bold text-emerald-700">20年</div>
+                                            <div class="text-xs text-emerald-600">世界遗产</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg px-3 py-2 text-center border border-purple-100">
+                                            <div class="text-lg font-bold text-purple-700">9座</div>
+                                            <div class="text-xs text-purple-600">古典园林</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-teal-50 to-cyan-50 rounded-lg px-3 py-2 text-center border border-teal-100">
+                                            <div class="text-lg font-bold text-teal-700">500万</div>
+                                            <div class="text-xs text-teal-600">年游客</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#世界遗产</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#园林艺术</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#江南文化</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="2" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="2">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">96</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="2">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">24</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="苏州园林列入世界文化遗产20周年，保护成果显著">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-green-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">园林爱好者</span><span class="text-xs text-gray-400">2025-11-21</span></div>
+                                            <p class="text-xs text-gray-600">苏州园林是中国古典园林的杰出代表，保护工作做得非常到位。</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-purple-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">旅游达人</span><span class="text-xs text-gray-400">2025-11-22</span></div>
+                                            <p class="text-xs text-gray-600">去过苏州多次，每次都能感受到园林的独特魅力，希望能一直保持下去。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ★ 卡片 3：应县木塔 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="3" data-tags="修缮">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="news-img-wrap md:w-2/5 h-56 md:h-auto flex-shrink-0">
+                                <img src="应县木塔保护工程.jpg" alt="应县木塔保护工程">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-repair">修缮</span>
+                                        <span class="tag-badge tag-digital">数字化</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-10-10</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">应县木塔保护工程启动，采用先进技术确保千年木塔安全</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">山西省应县木塔保护工程正式启动，将采用现代科技与传统工艺相结合的方法，对这座世界现存最高最古老的木塔进行全面保护。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg px-3 py-2 text-center border border-amber-100">
+                                            <div class="text-lg font-bold text-amber-700">967年</div>
+                                            <div class="text-xs text-amber-600">历史传承</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-red-50 to-rose-50 rounded-lg px-3 py-2 text-center border border-red-100">
+                                            <div class="text-lg font-bold text-red-700">67.3米</div>
+                                            <div class="text-xs text-red-600">塔身高度</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-indigo-50 to-violet-50 rounded-lg px-3 py-2 text-center border border-indigo-100">
+                                            <div class="text-lg font-bold text-indigo-700">3D</div>
+                                            <div class="text-xs text-indigo-600">数字扫描</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#木构建筑</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#辽代建筑</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#结构监测</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="3" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="3">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">156</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="3">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">45</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="应县木塔保护工程启动">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-amber-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">建筑学者</span><span class="text-xs text-gray-400">2025-10-11</span></div>
+                                            <p class="text-xs text-gray-600">应县木塔是中国木构建筑的杰作，保护工作刻不容缓，期待工程顺利完成。</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-orange-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">历史爱好者</span><span class="text-xs text-gray-400">2025-10-12</span></div>
+                                            <p class="text-xs text-gray-600">千年木塔保存至今不容易，希望这次保护工程能让它再活一千年。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ★ 卡片 4：徽派建筑 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="4" data-tags="法规">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="news-img-wrap md:w-2/5 h-56 md:h-auto flex-shrink-0">
+                                <img src="徽派建筑保护条例.jpg" alt="徽派建筑保护条例">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-law">法规</span>
+                                        <span class="tag-badge" style="background:#f0f7ff;color:#1a5fa8;">徽州</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-09-05</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">徽派建筑保护条例正式实施，传统村落保护进入新阶段</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">《徽派建筑保护条例》正式实施，标志着徽派建筑保护工作进入法治化轨道，对徽派建筑的定义、保护原则、保护措施等作出了明确规定。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-stone-50 to-gray-50 rounded-lg px-3 py-2 text-center border border-stone-100">
+                                            <div class="text-lg font-bold text-stone-700">1000+</div>
+                                            <div class="text-xs text-stone-600">古村落</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg px-3 py-2 text-center border border-orange-100">
+                                            <div class="text-lg font-bold text-orange-700">6000+</div>
+                                            <div class="text-xs text-orange-600">古建筑</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-sky-50 to-blue-50 rounded-lg px-3 py-2 text-center border border-sky-100">
+                                            <div class="text-lg font-bold text-sky-700">法规</div>
+                                            <div class="text-xs text-sky-600">正式实施</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#马头墙</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#三雕艺术</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#传统村落</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="4" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="4">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">89</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="4">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">19</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="徽派建筑保护条例正式实施">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-yellow-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">徽州文化研究者</span><span class="text-xs text-gray-400">2025-09-06</span></div>
+                                            <p class="text-xs text-gray-600">徽派建筑是徽州文化的重要载体，条例的实施对保护徽派建筑意义重大。</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-red-500 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">当地居民</span><span class="text-xs text-gray-400">2025-09-07</span></div>
+                                            <p class="text-xs text-gray-600">作为徽州人，很高兴看到政府对徽派建筑的重视，希望能保护好我们的文化遗产。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ★ 卡片 5：长城保护工程 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="5" data-tags="数字化">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="news-img-wrap md:w-2/5 h-56 md:h-auto flex-shrink-0">
+                                <img src="长城保护工程.jpg" alt="长城保护工程">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-digital">数字化</span>
+                                        <span class="tag-badge tag-protect">保护</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-08-15</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">长城保护工程取得新进展，数字化保护技术应用成效显著</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">长城保护工程取得新进展，通过运用数字化技术对长城进行全面勘察和监测，建立了长城保护数据库，为科学保护提供有力支撑。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-slate-50 to-gray-50 rounded-lg px-3 py-2 text-center border border-slate-100">
+                                            <div class="text-lg font-bold text-slate-700">2.1万</div>
+                                            <div class="text-xs text-slate-600">公里总长</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-cyan-50 to-teal-50 rounded-lg px-3 py-2 text-center border border-cyan-100">
+                                            <div class="text-lg font-bold text-cyan-700">AI</div>
+                                            <div class="text-xs text-cyan-600">智能监测</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-violet-50 to-purple-50 rounded-lg px-3 py-2 text-center border border-violet-100">
+                                            <div class="text-lg font-bold text-violet-700">10万+</div>
+                                            <div class="text-xs text-violet-600">数据点</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#万里长城</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#无人机测绘</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#数字档案</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="5" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="5">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">215</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="5">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">63</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="长城保护工程取得新进展">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-sky-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-sky-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">长城爱好者</span><span class="text-xs text-gray-400">2025-08-16</span></div>
+                                            <p class="text-xs text-gray-600">数字化技术在长城保护中的应用是一个很好的方向，希望能推广到更多古建筑保护项目中。</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-teal-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-teal-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">技术专家</span><span class="text-xs text-gray-400">2025-08-17</span></div>
+                                            <p class="text-xs text-gray-600">数字化保护是未来古建筑保护的趋势，不仅能提高保护效率，还能为研究提供更多数据支持。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- ★ 卡片 6：天坛祈年殿 -->
+                    <article class="news-card bg-white bg-opacity-90 rounded-xl shadow-card overflow-hidden card-lift cursor-pointer" data-news-id="6" data-tags="修缮">
+                        <div class="flex flex-col md:flex-row">
+                            <div class="news-img-wrap md:w-2/5 h-56 md:h-auto flex-shrink-0">
+                                <img src="天坛祈年殿修缮工程.jpg" alt="天坛祈年殿修缮工程">
+                                <div class="news-img-overlay">
+                                    <span class="text-white text-sm"><i class="fa fa-expand mr-1"></i>点击查看详情</span>
+                                </div>
+                            </div>
+                            <div class="card-body p-5">
+                                <div>
+                                    <div class="flex items-center gap-2 mb-2 flex-wrap">
+                                        <span class="tag-badge tag-repair">修缮</span>
+                                        <span class="tag-badge" style="background:#fff3cd;color:#856404;">天坛</span>
+                                        <span class="text-xs text-primary-200 ml-auto flex items-center gap-1"><i class="fa fa-calendar-o"></i>2025-07-20</span>
+                                    </div>
+                                    <h3 class="text-lg font-bold text-primary-500 mb-2 leading-snug">天坛祈年殿修缮工程完工，重现明清时期建筑风貌</h3>
+                                    <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-3">天坛祈年殿修缮工程顺利完工，通过对殿顶、梁架、彩画等部位的全面修缮，重现了明清时期的建筑风貌，为游客提供了更真实的历史体验。</p>
+                                    
+                                    <!-- 关键数据展示 -->
+                                    <div class="flex gap-3 mb-3">
+                                        <div class="flex-1 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg px-3 py-2 text-center border border-blue-100">
+                                            <div class="text-lg font-bold text-blue-700">1420年</div>
+                                            <div class="text-xs text-blue-600">始建年份</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg px-3 py-2 text-center border border-amber-100">
+                                            <div class="text-lg font-bold text-amber-700">三重檐</div>
+                                            <div class="text-xs text-amber-600">建筑形制</div>
+                                        </div>
+                                        <div class="flex-1 bg-gradient-to-br from-rose-50 to-pink-50 rounded-lg px-3 py-2 text-center border border-rose-100">
+                                            <div class="text-lg font-bold text-rose-700">金龙</div>
+                                            <div class="text-xs text-rose-600">和玺彩画</div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- 相关标签 -->
+                                    <div class="flex flex-wrap gap-1.5 mb-4">
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#祭天建筑</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#圆形攒尖顶</span>
+                                        <span class="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 cursor-pointer transition-colors">#明清彩画</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
+                                    <button class="view-detail px-4 py-2 rounded-lg text-sm text-white transition-all hover:opacity-90 flex items-center gap-1" data-news-id="6" style="background: linear-gradient(135deg, #8C6C4A 0%, #70583E 100%);">
+                                        <i class="fa fa-eye"></i> 查看详情
+                                    </button>
+                                    <div class="flex items-center gap-3">
+                                        <button class="like-btn flex items-center gap-1 text-sm text-gray-400 hover:text-red-500 transition-colors" data-news-id="6">
+                                            <i class="fa fa-heart-o"></i><span class="like-count">174</span>
+                                        </button>
+                                        <button class="comment-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-300 transition-colors" data-news-id="6">
+                                            <i class="fa fa-comment-o"></i><span class="comment-count">41</span>
+                                        </button>
+                                        <button class="share-btn flex items-center gap-1 text-sm text-gray-400 hover:text-primary-500 transition-colors" data-title="天坛祈年殿修缮工程完工">
+                                            <i class="fa fa-share-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="comment-section comment-animation border-t border-gray-100 px-5 py-0">
+                            <div class="py-4">
+                                <h4 class="text-sm font-bold text-primary-500 mb-3 flex items-center gap-1"><i class="fa fa-comments-o mr-1"></i>读者评论</h4>
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-indigo-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">历史爱好者</span><span class="text-xs text-gray-400">2025-07-21</span></div>
+                                            <p class="text-xs text-gray-600">祈年殿是天坛的核心建筑，修缮工程做得非常细致，重现了历史风貌。</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center flex-shrink-0"><i class="fa fa-user text-pink-600 text-xs"></i></div>
+                                        <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                                            <div class="flex justify-between mb-1"><span class="text-xs font-bold text-dark">建筑专业学生</span><span class="text-xs text-gray-400">2025-07-22</span></div>
+                                            <p class="text-xs text-gray-600">祈年殿的彩画非常精美，这次修缮保留了很多历史信息，对研究明清建筑很有价值。</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" class="flex-1 px-3 py-2 text-xs border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-40" placeholder="发表你的看法…">
+                                    <button class="submit-comment px-4 py-2 rounded-full text-xs text-white" style="background:#8C6C4A;">发布</button>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- 空态提示 -->
+                    <div id="emptyTip" class="hidden text-center py-16 text-gray-400">
+                        <i class="fa fa-search text-4xl mb-3 block opacity-30"></i>
+                        <p>暂无匹配的新闻，请换个关键词试试</p>
+                    </div>
+
+                </div><!-- /#newsList -->
+            </div>
+
+            <!-- ── 右侧边栏 ── -->
+            <div class="lg:w-3/10 space-y-6">
+
+                <!-- 热门排行 -->
+                <div class="bg-white bg-opacity-90 rounded-xl shadow-card p-5">
+                    <h3 class="text-base font-bold text-primary-300 font-chinese flex items-center gap-2">
+                        <i class="fa fa-fire text-orange-400"></i>热门资讯排行
+                    </h3>
+                    <div class="border-bottom-short mb-4"></div>
+                    <div class="space-y-1" id="rankList">
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="1">
+                            <span class="text-white text-xs font-bold w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5" style="background:#c0392b;">1</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">故宫太和殿修复工程完成，重现清代皇家建筑精华</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>3,245 阅读</span></div>
+                            </div>
+                        </div>
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="5">
+                            <span class="text-white text-xs font-bold w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5" style="background:#e67e22;">2</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">长城保护工程取得新进展，数字化保护技术应用成效显著</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>2,876 阅读</span></div>
+                            </div>
+                        </div>
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="6">
+                            <span class="text-white text-xs font-bold w-5 h-5 rounded flex items-center justify-center flex-shrink-0 mt-0.5" style="background:#f39c12;">3</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">天坛祈年殿修缮工程完工，重现明清时期建筑风貌</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>2,543 阅读</span></div>
+                            </div>
+                        </div>
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="3">
+                            <span class="text-primary-300 text-xs font-bold w-5 h-5 border border-primary-200 rounded flex items-center justify-center flex-shrink-0 mt-0.5">4</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">应县木塔保护工程启动，采用先进技术确保千年木塔安全</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>2,189 阅读</span></div>
+                            </div>
+                        </div>
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="2">
+                            <span class="text-primary-300 text-xs font-bold w-5 h-5 border border-primary-200 rounded flex items-center justify-center flex-shrink-0 mt-0.5">5</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">苏州园林列入世界文化遗产20周年，保护成果显著</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>1,956 阅读</span></div>
+                            </div>
+                        </div>
+                        <div class="rank-item flex items-start gap-3 p-2 rounded-lg" data-news-id="4">
+                            <span class="text-primary-300 text-xs font-bold w-5 h-5 border border-primary-200 rounded flex items-center justify-center flex-shrink-0 mt-0.5">6</span>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm text-dark line-clamp-2 leading-snug">徽派建筑保护条例正式实施，传统村落保护进入新阶段</p>
+                                <div class="flex items-center text-xs text-gray-400 mt-1 gap-2"><i class="fa fa-eye"></i><span>1,723 阅读</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计卡片 -->
+                <div class="bg-white bg-opacity-90 rounded-xl shadow-card p-5">
+                    <h3 class="text-base font-bold text-primary-300 font-chinese flex items-center gap-2 mb-4">
+                        <i class="fa fa-bar-chart text-primary-300"></i>本期数据
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-amber-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-amber-600">6</div>
+                            <div class="text-xs text-gray-500 mt-1">本期新闻</div>
+                        </div>
+                        <div class="bg-blue-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-blue-600">14.6K</div>
+                            <div class="text-xs text-gray-500 mt-1">总阅读量</div>
+                        </div>
+                        <div class="bg-red-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-red-500">858</div>
+                            <div class="text-xs text-gray-500 mt-1">总点赞数</div>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3 text-center">
+                            <div class="text-2xl font-bold text-green-600">224</div>
+                            <div class="text-xs text-gray-500 mt-1">总评论数</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 标签云 -->
+                <div class="bg-white bg-opacity-90 rounded-xl shadow-card p-5">
+                    <h3 class="text-base font-bold text-primary-300 font-chinese mb-3 flex items-center gap-2">
+                        <i class="fa fa-tags text-primary-300"></i>热门标签
+                    </h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="tag-badge tag-repair px-3 py-1 rounded-full cursor-pointer hover:opacity-80">修缮</span>
+                        <span class="tag-badge tag-heritage px-3 py-1 rounded-full cursor-pointer hover:opacity-80">遗产</span>
+                        <span class="tag-badge tag-digital px-3 py-1 rounded-full cursor-pointer hover:opacity-80">数字化</span>
+                        <span class="tag-badge tag-law px-3 py-1 rounded-full cursor-pointer hover:opacity-80">法规</span>
+                        <span class="tag-badge tag-protect px-3 py-1 rounded-full cursor-pointer hover:opacity-80">保护</span>
+                        <span class="tag-badge" style="background:#fde8f8;color:#9c2490; padding:2px 10px; border-radius:9999px; font-size:0.72rem; font-weight:600; cursor:pointer;">故宫</span>
+                        <span class="tag-badge" style="background:#e8fde8;color:#1a7a1a; padding:2px 10px; border-radius:9999px; font-size:0.72rem; font-weight:600; cursor:pointer;">苏州</span>
+                        <span class="tag-badge" style="background:#fdf5e8;color:#8a5c00; padding:2px 10px; border-radius:9999px; font-size:0.72rem; font-weight:600; cursor:pointer;">天坛</span>
+                    </div>
+                </div>
+
+            </div><!-- /右侧边栏 -->
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary-500 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2 text-sm font-chinese">中国古代建筑文化新闻</p>
+            <p class="text-xs opacity-70">© 2025 中国古代建筑文化研究院 版权所有</p>
+        </div>
+    </footer>
+
+    <!-- 回到顶部 -->
+    <div id="backTop" title="回到顶部"><i class="fa fa-chevron-up text-sm"></i></div>
+
+    <!-- Toast 提示 -->
+    <div id="toast"></div>
+
+    <!-- JavaScript -->
+    <script>
+        /* ──────────────────── 工具函数 ──────────────────── */
+        function showToast(msg, duration = 2000) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), duration);
+        }
+
+        /* ──────────────────── 阅读进度条 ──────────────────── */
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+            document.getElementById('readProgress').style.width = progress + '%';
+
+            // 回到顶部按钮
+            const backTop = document.getElementById('backTop');
+            if (scrollTop > 400) backTop.classList.add('show');
+            else backTop.classList.remove('show');
+        });
+
+        document.getElementById('backTop').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        /* ──────────────────── 搜索 ──────────────────── */
+        document.getElementById('searchInput').addEventListener('input', function () {
+            filterCards();
+        });
+
+        /* ──────────────────── 筛选 ──────────────────── */
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                filterCards();
+            });
+        });
+
+        function filterCards() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const activeTag = document.querySelector('.filter-btn.active')?.dataset.tag || 'all';
+            let visibleCount = 0;
+
+            document.querySelectorAll('.news-card').forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const summary = card.querySelector('p')?.textContent.toLowerCase() || '';
+                const tags = card.dataset.tags || '';
+
+                const matchKeyword = !keyword || title.includes(keyword) || summary.includes(keyword);
+                const matchTag = activeTag === 'all' || tags.includes(activeTag);
+
+                if (matchKeyword && matchTag) {
+                    card.style.display = '';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('emptyTip').classList.toggle('hidden', visibleCount > 0);
+        }
+
+        /* ──────────────────── 查看详情 ──────────────────── */
+        document.querySelectorAll('.view-detail').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const id = this.dataset.newsId;
+                window.location.href = `news-detail.html?id=${id}`;
+            });
+        });
+
+        // 卡片点击跳转
+        document.querySelectorAll('.news-card').forEach(card => {
+            card.addEventListener('click', function (e) {
+                if (e.target.closest('.comment-section') || e.target.closest('.like-btn') ||
+                    e.target.closest('.comment-btn') || e.target.closest('.share-btn')) return;
+                const id = this.dataset.newsId;
+                window.location.href = `news-detail.html?id=${id}`;
+            });
+        });
+
+        // 热门排行点击
+        document.querySelectorAll('.rank-item[data-news-id]').forEach(item => {
+            item.addEventListener('click', function () {
+                const id = this.dataset.newsId;
+                window.location.href = `news-detail.html?id=${id}`;
+            });
+        });
+
+        /* ──────────────────── 评论展开 ──────────────────── */
+        document.querySelectorAll('.comment-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const id = this.dataset.newsId;
+                const card = document.querySelector(`.news-card[data-news-id="${id}"]`);
+                const section = card?.querySelector('.comment-section');
+                if (section) {
+                    const isOpen = section.classList.contains('open');
+                    section.classList.toggle('open');
+                    // 平滑滚动到评论区
+                    if (!isOpen) {
+                        setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+                    }
+                }
+            });
+        });
+
+        // 发布评论
+        document.querySelectorAll('.submit-comment').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const input = this.previousElementSibling;
+                const text = input.value.trim();
+                if (!text) { showToast('请先输入评论内容 😊'); return; }
+                const commentsContainer = this.closest('.comment-section').querySelector('.space-y-3');
+                const avatarColors = ['bg-teal-100 text-teal-600', 'bg-violet-100 text-violet-600', 'bg-rose-100 text-rose-600'];
+                const color = avatarColors[Math.floor(Math.random() * avatarColors.length)];
+                const now = new Date().toLocaleDateString('zh-CN');
+                const div = document.createElement('div');
+                div.className = 'flex gap-3';
+                div.innerHTML = `
+                    <div class="w-8 h-8 rounded-full ${color} flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-user text-xs"></i></div>
+                    <div class="flex-1 bg-gray-50 rounded-lg px-3 py-2">
+                        <div class="flex justify-between mb-1">
+                            <span class="text-xs font-bold text-dark">游客</span>
+                            <span class="text-xs text-gray-400">${now}</span>
+                        </div>
+                        <p class="text-xs text-gray-600">${text}</p>
+                    </div>`;
+                commentsContainer.appendChild(div);
+                // 更新评论数
+                const card = this.closest('.news-card');
+                const countEl = card.querySelector('.comment-count');
+                if (countEl) countEl.textContent = parseInt(countEl.textContent) + 1;
+                input.value = '';
+                showToast('评论发布成功！');
+            });
+        });
+
+        /* ──────────────────── 点赞 ──────────────────── */
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const id = this.dataset.newsId;
+                const liked = JSON.parse(localStorage.getItem('likedNews') || '[]');
+                const icon = this.querySelector('i');
+                const count = this.querySelector('.like-count');
+
+                if (!liked.includes(id)) {
+                    liked.push(id);
+                    localStorage.setItem('likedNews', JSON.stringify(liked));
+                    count.textContent = parseInt(count.textContent) + 1;
+                    icon.classList.replace('fa-heart-o', 'fa-heart');
+                    this.style.color = '#e53e3e';
+                    icon.classList.add('heart-pop');
+                    icon.addEventListener('animationend', () => icon.classList.remove('heart-pop'), { once: true });
+                    showToast('❤️ 已点赞');
+                } else {
+                    liked.splice(liked.indexOf(id), 1);
+                    localStorage.setItem('likedNews', JSON.stringify(liked));
+                    count.textContent = parseInt(count.textContent) - 1;
+                    icon.classList.replace('fa-heart', 'fa-heart-o');
+                    this.style.color = '';
+                    showToast('取消点赞');
+                }
+            });
+        });
+
+        /* ──────────────────── 分享 ──────────────────── */
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const title = this.dataset.title;
+                if (navigator.share) {
+                    navigator.share({ title, url: location.href });
+                } else {
+                    navigator.clipboard?.writeText(location.href)
+                        .then(() => showToast('链接已复制，快去分享吧！'))
+                        .catch(() => showToast('《' + title + '》— 链接已复制'));
+                }
+            });
+        });
+
+        /* ──────────────────── 页面初始化 ──────────────────── */
+        document.addEventListener('DOMContentLoaded', function () {
+            // 恢复点赞状态
+            const liked = JSON.parse(localStorage.getItem('likedNews') || '[]');
+            liked.forEach(id => {
+                const btn = document.querySelector(`.like-btn[data-news-id="${id}"]`);
+                if (btn) {
+                    btn.querySelector('i').classList.replace('fa-heart-o', 'fa-heart');
+                    btn.style.color = '#e53e3e';
+                }
+            });
+            // 页面进入动画
+            setTimeout(() => document.body.classList.add('fade-in'), 80);
+        });
+    </script>
+    <!-- 页面过渡动画 -->
+    <script src="transition.js"></script>
+</body>
+</html>

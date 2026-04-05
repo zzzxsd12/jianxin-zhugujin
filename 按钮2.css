@@ -1,0 +1,108 @@
+/* ===== 按钮2：animated-button 金棕宫殿配色 ===== */
+/* 主色  #D4AF37（烫金）/ hover扩散 #D4AF37 / 文字 #F5E8B0 / hover文字 #3E2723 */
+
+.animated-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 28px;
+  border: 2px solid;
+  border-color: rgba(212, 175, 55, 0.75);
+  font-size: 14px;
+  background-color: transparent;
+  border-radius: 100px;
+  font-weight: 600;
+  color: #F5E8B0;
+  box-shadow: 0 0 0 1px rgba(212,175,55,0.4), inset 0 0 0 1px rgba(212,175,55,0.1);
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+  text-decoration: none;
+  font-family: "Noto Serif SC", "SimSun", serif;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.animated-button svg {
+  position: absolute;
+  width: 20px;
+  fill: #D4AF37;
+  z-index: 9;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button .arr-1 {
+  right: 14px;
+}
+
+.animated-button .arr-2 {
+  left: -25%;
+}
+
+.animated-button .circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+  background: linear-gradient(135deg, #F0D159, #B8860B);
+  border-radius: 50%;
+  opacity: 0;
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.animated-button .text {
+  position: relative;
+  z-index: 1;
+  transform: translateX(-10px);
+  transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---- hover 状态 ---- */
+.animated-button:hover {
+  box-shadow: 0 0 0 10px transparent;
+  color: #3E2723;
+  border-radius: 12px;
+  border-color: #D4AF37;
+}
+
+.animated-button:hover .arr-1 {
+  right: -25%;
+}
+
+.animated-button:hover .arr-2 {
+  left: 14px;
+}
+
+.animated-button:hover .text {
+  transform: translateX(10px);
+}
+
+.animated-button:hover svg {
+  fill: #3E2723;
+}
+
+.animated-button:active {
+  scale: 0.95;
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.7);
+}
+
+.animated-button:hover .circle {
+  width: 240px;
+  height: 240px;
+  opacity: 1;
+}
+
+/* ---- 当前激活页 active 状态 ---- */
+.animated-button.active {
+  background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(184,134,11,0.12));
+  border-color: #D4AF37;
+  color: #F0D159;
+  box-shadow: 0 0 0 1px rgba(212,175,55,0.6), 0 2px 12px rgba(212,175,55,0.2);
+}
+
+.animated-button.active .text {
+  transform: translateX(0);
+}

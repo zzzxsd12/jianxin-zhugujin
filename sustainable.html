@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可持续发展 - 中国古代建筑文化</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#5D2E00',
+                        light: '#F5F5DC'
+                    },
+                    fontFamily: {
+                        traditional: ['SimSun', 'STSong', 'serif'],
+                        sans: ['Montserrat', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .custom-scrollbar {
+                scrollbar-width: thin;
+                scrollbar-color: #8B4513 #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 8px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background-color: #8B4513;
+                border-radius: 20px;
+                border: 3px solid #F5F5DC;
+            }
+            .text-gradient {
+                background: linear-gradient(90deg, #8B4513, #CD853F);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .fade-in {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 1s ease-out, transform 1s ease-out;
+            }
+            .fade-in.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        }
+    </style>
+    <style>
+        body {
+            font-family: 'SimSun', 'STSong', serif;
+            background-color: #F5F5DC;
+            color: #333;
+        }
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #CD853F;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .banner-section {
+            position: relative;
+            height: 60vh;
+            background-image: url('可持续发展.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .banner-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-24 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" onclick="window.history.back(); return false;" class="nav-link text-lg flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="achievements.html" class="nav-link text-lg">首页</a>
+                    <a href="ancient-architecture-news.html" class="nav-link text-lg">建筑新闻</a>
+                    <a href="achievements.html" class="nav-link text-lg">建筑成就</a>
+                    <a href="scientists.html" class="nav-link text-lg">杰出科学家</a>
+                    <a href="works.html" class="nav-link text-lg">建筑著作</a>
+                    <a href="culture.html" class="nav-link text-lg">建筑文化</a>
+                    <a href="chinese-architecture-3d.html" class="nav-link text-lg">基础结构展示</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#" onclick="window.history.back(); return false;" class="nav-link py-2 text-lg flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">首页</a>
+                <a href="ancient-architecture-news.html" class="nav-link py-2 text-lg">建筑新闻</a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">建筑成就</a>
+                <a href="scientists.html" class="nav-link py-2 text-lg">杰出科学家</a>
+                <a href="works.html" class="nav-link py-2 text-lg">建筑著作</a>
+                <a href="culture.html" class="nav-link py-2 text-lg">建筑文化</a>
+                <a href="chinese-architecture-3d.html" class="nav-link py-2 text-lg">基础结构展示</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 横幅部分 -->
+    <section class="banner-section">
+        <div class="banner-content">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">可持续发展</h1>
+            <p class="text-xl md:text-2xl">中国古代建筑的生态智慧与现代启示</p>
+        </div>
+    </section>
+
+    <!-- 主要内容 -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-4 md:px-24">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+            <!-- 图文排版部分 -->
+            <div class="mb-16 flex flex-col md:flex-row gap-6">
+                <!-- 左侧文字（有颜色区域） -->
+                <div class="bg-[#DEC4A0] p-6 rounded-lg md:w-1/2" style="height: 11cm; overflow: auto;">
+                    <h2 class="text-2xl font-bold mb-8 text-[#3C2814]" style="font-family: 'Ma Shan Zheng', cursive;">可持续发展概述</h2>
+                    <div class="text-[#4B3723]" style="font-family: 'Noto Serif SC', serif;">
+                        <p class="text-lg mb-4">
+                            中国古代建筑注重因地制宜，利用当地材料和技术，体现了可持续发展的理念。这种理念贯穿于建筑的选址、设计、施工和使用的各个环节，是中国古代建筑的重要特征之一。
+                        </p>
+                        <p class="text-lg mb-4">
+                            可持续发展理念在中国古代建筑中有着悠久的历史，从原始社会的洞穴、草棚，到夏商周时期的宫殿、宗庙，再到秦汉时期的宫苑、陵墓，都体现了对自然环境的尊重和资源的合理利用。
+                        </p>
+                        <p class="text-lg mb-4">
+                            中国古代建筑的可持续发展理念与现代生态环保理念不谋而合，强调人与自然的和谐共生，对现代建筑的可持续发展具有重要启示。
+                        </p>
+                    </div>
+                </div>
+                <!-- 右侧图片（白色区域） -->
+                <div class="md:w-1/2 p-6">
+                    <div class="mb-4">
+                        <img src="可持续发展.jpg" alt="可持续发展" class="w-full h-auto max-h-96 object-contain rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 核心原则 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">核心原则</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <!-- 原则卡片 1 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-map-marker text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">因地制宜</h3>
+                                <p class="text-gray-700">根据当地的自然环境和气候条件进行建筑设计，充分利用自然优势，减少人工干预。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 原则卡片 2 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-tree text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">就地取材</h3>
+                                <p class="text-gray-700">使用当地的建筑材料，减少运输成本和环境影响，同时保证建筑与当地环境的和谐统一。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 原则卡片 3 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-refresh text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">循环利用</h3>
+                                <p class="text-gray-700">注重建筑材料的循环利用，减少浪费，实现资源的可持续利用。</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 原则卡片 4 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-start">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-leaf text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">与自然和谐</h3>
+                                <p class="text-gray-700">建筑设计充分考虑自然环境，与自然融为一体，实现人与自然的和谐共生。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 应用实例 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">应用实例</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- 实例卡片 1 -->
+                    <div class="card bg-white rounded-lg shadow overflow-hidden">
+                        <img src="福建土楼.jpg" alt="福建土楼" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">福建土楼</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                福建土楼采用生土建筑技术，充分利用当地的土壤资源，具有良好的保温隔热性能，体现了就地取材和与自然和谐的可持续发展理念。
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 实例卡片 2 -->
+                    <div class="card bg-white rounded-lg shadow overflow-hidden">
+                        <img src="云南竹楼.jpg" alt="云南竹楼" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">云南竹楼</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                云南竹楼采用竹木结构，充分利用当地丰富的竹子资源，通风透气，适应热带气候，体现了就地取材和因地制宜的可持续发展理念。
+                            </p>
+                        </div>
+                    </div>
+                    <!-- 实例卡片 3 -->
+                    <div class="card bg-white rounded-lg shadow overflow-hidden">
+                        <img src="陕北窑洞.jpg" alt="陕北窑洞" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">陕北窑洞</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                陕北窑洞利用当地的黄土资源，建造在山坡上，具有良好的保温隔热性能，体现了因地制宜和与自然和谐的可持续发展理念。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史发展 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">历史发展</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">原始社会</h3>
+                                <p class="text-sm">萌芽阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    原始社会时期，人们开始根据自然环境建造房屋，如洞穴、草棚等，初步体现了因地制宜的可持续发展理念。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">夏商周时期</h3>
+                                <p class="text-sm">发展阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    夏商周时期，人们开始注重建筑与自然环境的和谐，建筑设计考虑地理环境和气候条件，可持续发展理念进一步发展。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">秦汉时期</h3>
+                                <p class="text-sm">成熟阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    秦汉时期，可持续发展理念进一步成熟，建筑设计更加注重与自然环境的和谐，就地取材和资源循环利用得到广泛应用。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">唐宋明清</h3>
+                                <p class="text-sm">鼎盛阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    唐宋明清时期，可持续发展理念达到鼎盛，建筑设计更加成熟和规范，与自然环境的和谐统一成为建筑设计的重要原则。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 现代意义 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">现代意义</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-leaf text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-center text-primary">生态启示</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            中国古代建筑的可持续发展理念与现代生态环保理念不谋而合，强调人与自然的和谐共生，对现代建筑的可持续发展具有重要启示。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            现代建筑设计可以借鉴中国古代建筑的可持续发展理念，注重就地取材、循环利用和与自然和谐，减少对环境的破坏，实现可持续发展。
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-cogs text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-center text-primary">技术借鉴</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            中国古代建筑的可持续发展技术，如生土建筑、竹木结构、窑洞建筑等，对现代建筑技术的发展具有重要参考价值。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            现代建筑可以借鉴这些传统技术，结合现代科技，开发更加环保、节能的建筑技术，实现建筑的可持续发展。
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-lightbulb-o text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-center text-primary">设计灵感</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            中国古代建筑的可持续发展理念为现代建筑设计提供了丰富的灵感，如被动式设计、自然通风、采光优化等。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            现代建筑师可以从中国古代建筑中汲取灵感，创造出既具有传统特色又符合现代需求的可持续建筑。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可持续发展案例分析 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">案例分析</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="space-y-8">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <img src="福建土楼.jpg" alt="福建土楼" class="w-full h-64 object-cover rounded-lg shadow">
+                            </div>
+                            <div class="md:w-2/3">
+                                <h3 class="text-2xl font-bold mb-4 text-primary">福建土楼的可持续发展分析</h3>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    福建土楼是中国古代建筑中可持续发展的典范，其设计理念和建造技术体现了对自然环境的尊重和资源的合理利用。
+                                </p>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2 mb-4">
+                                    <li>就地取材：使用当地的土壤作为建筑材料，减少运输成本和环境影响</li>
+                                    <li>节能设计：厚土墙具有良好的保温隔热性能，减少能源消耗</li>
+                                    <li>防御功能：圆形设计不仅美观，还具有良好的防御功能</li>
+                                    <li>社区共享：土楼内部空间共享，体现了社区合作精神</li>
+                                </ul>
+                                <p class="text-gray-700 leading-relaxed">
+                                    福建土楼的可持续发展理念对现代建筑设计具有重要启示，特别是在能源节约、材料利用和社区规划方面。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <img src="云南竹楼.jpg" alt="云南竹楼" class="w-full h-64 object-cover rounded-lg shadow">
+                            </div>
+                            <div class="md:w-2/3">
+                                <h3 class="text-2xl font-bold mb-4 text-primary">云南竹楼的可持续发展分析</h3>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    云南竹楼是中国古代建筑中可持续发展的另一个典范，其设计充分适应了当地的自然环境和气候条件。
+                                </p>
+                                <ul class="list-disc list-inside text-gray-700 space-y-2 mb-4">
+                                    <li>就地取材：使用当地丰富的竹子作为建筑材料，可再生性强</li>
+                                    <li>通风设计：底层架空，上层住人，有利于通风散热</li>
+                                    <li>适应气候：竹楼设计适应热带气候，减少空调使用</li>
+                                    <li>结构轻盈：竹木结构轻盈灵活，对环境影响小</li>
+                                </ul>
+                                <p class="text-gray-700 leading-relaxed">
+                                    云南竹楼的可持续发展理念对现代建筑设计具有重要启示，特别是在材料选择、气候适应和生态友好方面。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 可持续发展未来展望 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">未来展望</h2>
+                <div class="bg-white rounded-lg shadow-lg p-8">
+                    <p class="text-gray-700 leading-relaxed mb-6 text-lg">
+                        中国古代建筑的可持续发展理念为现代建筑的可持续发展提供了宝贵的经验和启示。未来，我们可以通过以下方式进一步推动建筑的可持续发展：
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">传统与现代结合</h4>
+                                <p class="text-gray-700">将中国古代建筑的可持续发展理念与现代建筑技术相结合，创造出更加环保、节能的建筑。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">技术创新</h4>
+                                <p class="text-gray-700">通过技术创新，开发更加环保、节能的建筑材料和技术，减少建筑对环境的影响。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">政策支持</h4>
+                                <p class="text-gray-700">制定和完善相关政策，鼓励和支持可持续建筑的发展，推动建筑行业的绿色转型。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">教育普及</h4>
+                                <p class="text-gray-700">加强可持续建筑理念的教育和普及，提高公众对可持续建筑的认识和接受度。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互动展示 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">可持续发展互动展示</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-type="material">
+                            <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-cubes text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">材料可持续</h3>
+                            <p class="text-gray-600 text-sm">就地取材，循环利用</p>
+                        </div>
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-type="energy">
+                            <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-bolt text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">能源可持续</h3>
+                            <p class="text-gray-600 text-sm">利用自然能源，减少消耗</p>
+                        </div>
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-type="environment">
+                            <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-globe text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">环境可持续</h3>
+                            <p class="text-gray-600 text-sm">与自然和谐，保护生态</p>
+                        </div>
+                    </div>
+                    <div class="mt-8 p-6 bg-white rounded-lg shadow">
+                        <h3 class="text-2xl font-bold mb-4 text-primary" id="interactive-title">可持续发展详情</h3>
+                        <p class="text-gray-700 leading-relaxed" id="interactive-description">
+                            点击上方卡片查看不同类型可持续发展的详细信息
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div class="mt-12 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                <a href="culture.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#8B4513; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-arrow-left mr-3"></i> 返回建筑文化
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+                <a href="achievements.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#6B3410; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-home mr-3"></i> 返回首页
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚版权区 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-4 md:px-24 text-center">
+            <p class="mb-4">Copyright © 中国古代建筑成就. All rights reserved.</p>
+            <div class="flex justify-center items-center space-x-4">
+                <span class="flex items-center">
+                    <i class="fa fa-tiktok text-2xl mr-2"></i>
+                    <span>抖音号: 95902792911</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 滚动动画
+        function checkFade() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        // 初始检查
+        window.addEventListener('load', checkFade);
+        // 滚动时检查
+        window.addEventListener('scroll', checkFade);
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 卡片悬停效果增强
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0,0,0,0.15)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+            });
+        });
+        
+        // 互动展示功能
+        const interactiveData = {
+            material: {
+                title: '材料可持续',
+                description: '中国古代建筑注重就地取材，使用当地的建筑材料，减少运输成本和环境影响。同时，注重建筑材料的循环利用，减少浪费，实现资源的可持续利用。例如，福建土楼使用当地的土壤作为建筑材料，云南竹楼使用当地的竹子作为建筑材料，这些材料都具有良好的可再生性和环境友好性。'
+            },
+            energy: {
+                title: '能源可持续',
+                description: '中国古代建筑注重利用自然能源，减少能源消耗。例如，建筑设计考虑采光和通风，利用自然光线和风力减少对人工照明和通风的依赖。陕北窑洞利用地下温度的稳定性，减少冬季取暖和夏季制冷的能源消耗。这些设计理念对现代建筑的节能设计具有重要启示。'
+            },
+            environment: {
+                title: '环境可持续',
+                description: '中国古代建筑注重与自然环境的和谐统一，建筑设计充分考虑自然环境，与自然融为一体。例如，建筑选址考虑地形、地貌和气候条件，建筑布局顺应自然地势，建筑形式与自然环境相协调。这种与自然和谐的设计理念，对现代建筑的生态设计具有重要参考价值。'
+            }
+        };
+        
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                const interactiveInfo = interactiveData[type];
+                
+                document.getElementById('interactive-title').textContent = interactiveInfo.title;
+                document.getElementById('interactive-description').textContent = interactiveInfo.description;
+                
+                // 添加动画效果
+                const infoBox = document.getElementById('interactive-description').parentElement;
+                infoBox.style.opacity = '0';
+                setTimeout(() => {
+                    infoBox.style.opacity = '1';
+                }, 100);
+            });
+        });
+    </script>
+    <script src="transition.js"></script>
+</body>
+</html>

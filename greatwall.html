@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>长城 - 中国古代建筑成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#BC405C',
+                        secondary: '#60A5FA',
+                        accent: '#3B82F6',
+                        dark: '#1E3A8A',
+                        light: '#EFF6FF'
+                    },
+                    fontFamily: {
+                        traditional: ['Source Code Pro', '思源等宽', 'SimSun', 'STSong', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .fade-in {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 1s ease-out, transform 1s ease-out;
+            }
+            .fade-in.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        }
+    </style>
+    <script>
+        // 导航栏滚动效果
+        let lastScrollTop = 0;
+        const navbar = document.querySelector('nav');
+        
+        window.addEventListener('scroll', function() {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            if (scrollTop === 0) {
+                // 滚动到顶部时隐藏导航栏
+                navbar.classList.add('translate-y-[-100%]');
+            } else if (scrollTop > lastScrollTop) {
+                // 向下滚动时显示导航栏
+                navbar.classList.remove('translate-y-[-100%]');
+            } else {
+                // 向上滚动时也显示导航栏
+                navbar.classList.remove('translate-y-[-100%]');
+            }
+            
+            lastScrollTop = scrollTop;
+        });
+        
+        // 初始状态：如果在顶部，隐藏导航栏
+        window.addEventListener('load', function() {
+            if (window.pageYOffset === 0) {
+                navbar.classList.add('translate-y-[-100%]');
+            }
+        });
+    </script>
+</head>
+<body class="font-traditional bg-cover bg-fixed text-white" style="background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(255, 128, 0, 0.4)), url('长城背景1.jpg'); background-size: cover; background-attachment: fixed; background-position: center; filter: brightness(1.3) contrast(1.2) saturate(1.5) hue-rotate(15deg) sepia(0.2);"> 
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <nav class="text-white shadow-lg sticky top-0 z-50" style="background-color: rgb(99, 18, 22);">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <h1 class="text-xl md:text-2xl">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="achievements-detail.html" onclick="if (window.history.length > 1) { window.history.back(); return false; }" class="nav-link hover:text-secondary transition-colors flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="ancient-architecture-news.html" class="nav-link hover:text-secondary transition-colors">建筑新闻</a>
+                    <a href="achievements-detail.html" class="nav-link hover:text-secondary transition-colors">建筑成就</a>
+                    <a href="scientists-detail.html" class="nav-link hover:text-secondary transition-colors">杰出科学家</a>
+                    <a href="works-detail.html" class="nav-link hover:text-secondary transition-colors">建筑著作</a>
+                    <a href="culture-detail.html" class="nav-link hover:text-secondary transition-colors">建筑文化</a>
+                    <a href="chinese-architecture-3d.html" class="nav-link hover:text-secondary transition-colors">基础结构展示</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="button">
+                        <div>
+                            <div>
+                                <div><i class="fa fa-bars"></i></div>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden text-white" style="background-color: rgb(99, 18, 22);">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="achievements-detail.html" onclick="if (window.history.length > 1) { window.history.back(); return false; }" class="hover:text-secondary transition-colors py-2 flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="ancient-architecture-news.html" class="hover:text-secondary transition-colors py-2">建筑新闻</a>
+                <a href="achievements-detail.html" class="hover:text-secondary transition-colors py-2">建筑成就</a>
+                <a href="scientists-detail.html" class="hover:text-secondary transition-colors py-2">杰出科学家</a>
+                <a href="works-detail.html" class="hover:text-secondary transition-colors py-2">建筑著作</a>
+                <a href="culture-detail.html" class="hover:text-secondary transition-colors py-2">建筑文化</a>
+                <a href="chinese-architecture-3d.html" class="hover:text-secondary transition-colors py-2">基础结构展示</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 半透明白底容器 -->
+    <div class="min-h-[100vh] h-auto bg-white bg-opacity-30 mx-[2.5mm] md:mx-[2.5mm] lg:mx-[2.5mm] rounded-lg shadow-xl">
+
+    <!-- 长城大图 -->
+    <div class="max-w-[98%] mx-auto h-[60vh] relative banner">
+        <img src="长城背景2.jpg" alt="长城" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+            <div class="text-center title-box relative" style="background-color: rgba(0,0,0,0.4); padding: 20px 40px; border-radius: 8px; max-width: 700px; z-index: 1;">
+                <!-- 天地大同图标 - 位于标题右上方，仿照印章位置 -->
+                <div class="absolute -top-2 -right-2 transform rotate-15" style="z-index: 2; opacity: 0.5;">
+                    <img src="天地大同.png" alt="天地大同" class="w-12 h-12 md:w-16 md:h-16 object-contain" style="filter: drop-shadow(1px 1px 2px rgba(0,0,0,0.5)); mix-blend-mode: multiply;">
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold text-white text-shadow" style="font-family: 'Source Code Pro','思源等宽','SimSun','STSong',serif; letter-spacing: 0.2em; text-shadow: 2px 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(200,150,50,0.4);">万里长城</h1>
+                <p class="mt-3 text-white text-lg md:text-xl" style="font-family: 'Source Code Pro','思源等宽',serif; font-weight:bold; text-shadow: 1px 1px 4px rgba(0,0,0,0.9); letter-spacing: 0.1em;">古今辉映 天地为诗</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 长城结构图展示 -->
+    <section class="py-6 fade-in">
+        <div class="max-w-[98%] mx-auto relative">
+            <div class="rounded-lg overflow-hidden shadow-xl">
+                <img src="长城结构.jpg" alt="长城建筑结构图" class="w-full h-auto object-contain" style="min-height: 500px; background:#f8f4ed;">
+                <div class="absolute top-4 left-1/2 transform -translate-x-1/2" style="background: rgba(0,0,0,0.6); padding: 10px 20px; border-radius: 8px;">
+                    <h2 class="text-3xl font-bold text-center text-white" style="font-family:'Source Code Pro','思源等宽','SimSun','STSong',serif;">长城建筑结构图</h2>
+                </div>
+            </div>
+            <p class="text-center text-black mt-2 text-sm" style="font-family:'Source Code Pro','思源等宽',serif; font-weight:bold;">▲ 长城典型段落建筑结构示意图：城墙、敌楼、垛口等核心构件分析</p>
+        </div>
+    </section>
+
+    <!-- 长城详细介绍 -->
+    <section class="py-16 bg-transparent fade-in">
+        <div class="container mx-auto px-4" style="position:relative;z-index:1;">
+
+            
+            <!-- 左侧图片右侧介绍布局 -->
+            <div class="bg-white bg-opacity-30 rounded-xl shadow-lg overflow-hidden mb-12">
+                <div class="flex flex-col md:flex-row">
+                    <!-- 左侧图片区域 -->
+                    <div class="flex flex-col mx-auto md:mx-0 md:ml-6 my-4 md:my-0 h-full" style="width: 18cm; gap: 4cm;">
+                        <!-- 左框一图片 -->
+                        <div class="flex-grow-0 flex-shrink-0 h-56 md:h-72 overflow-hidden rounded-lg border-4 border-amber-800 shadow-xl">
+                            <img src="左框一.jpg" alt="左框一" class="w-full h-full object-cover">
+                        </div>
+                        <!-- 左框二图片 -->
+                        <div class="flex-grow overflow-hidden rounded-lg border-4 border-amber-800 shadow-xl">
+                            <img src="左框二.jpg" alt="左框二" class="w-full h-full object-cover">
+                        </div>
+                        <!-- 长城图片 -->
+                        <div class="flex-grow-0 flex-shrink-0 h-64 md:h-80 overflow-hidden rounded-lg border-4 border-amber-800 shadow-xl">
+                            <img src="长城.jpg" alt="长城" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <!-- 右侧介绍 -->
+                    <div class="md:w-2/3 p-8 md:pr-12">
+                        <h3 class="text-2xl font-bold mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">一、历史沿革：跨越两千年的修筑历程</h3>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            长城的修筑史可追溯至西周时期，典故 "烽火戏诸侯" 便与长城防御体系相关。春秋战国时期，诸侯争霸，燕、赵、秦等诸侯国为抵御外敌，纷纷修筑分段长城，奠定早期形态。
+                        </p>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            公元前 221 年，秦始皇统一六国后，为抵御匈奴，连接并修缮秦、赵、燕三国北方长城，形成西起临洮（今甘肃岷县）、东至辽东的 "万里长城"，"万里长城" 之名由此确立。
+                        </p>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            汉代国力强盛，长城规模大幅拓展，西延至今新疆罗布泊，全长超 2 万里，形成 "外长城" 与 "内长城" 双重防线，同时保障丝绸之路畅通。
+                        </p>
+                        <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            明代是长城修筑的鼎盛期，持续 200 余年修缮，形成西起嘉峪关、东至山海关的明长城体系，全长 8851.8 公里，采用砖石砌筑，独创空心敌台、烽火台等精密防御设施，现存我们常见的八达岭、慕田峪等长城均为明长城遗存。
+                        </p>
+                        
+                        <h3 class="text-2xl font-bold mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">二、建筑体系：集防御与功能于一体的工程奇迹</h3>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            长城并非单一城墙，而是完整的军事防御体系，核心组成包括：
+                        </p>
+                        <ul class="list-none text-black space-y-3 mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            <li>◆ <strong>城墙</strong>：主体建筑，依山势而建，底宽 6-8 米、顶宽 4-5 米，外侧陡峭、内侧平缓，限制骑兵冲击，顶部设垛口、瞭望孔、射孔供防卫使用。</li>
+                            <li>◆ <strong>烽火台</strong>：古代快速军情预警系统，白天燃烟、夜间举火，精准传递敌情，最快可实现军情一日传千里。</li>
+                            <li>◆ <strong>关隘</strong>：战略咽喉要道，如山海关、居庸关、嘉峪关等，设瓮城、箭楼、护城河等多重防御，控扼人员与物资往来。</li>
+                            <li>◆ <strong>敌台 / 堡寨</strong>：突出城墙的防御建筑，可驻兵、屯粮、储存武器，形成梯次防御布局，实现 "屯兵戍边、就地补给"。</li>
+                        </ul>
+                        
+                        <h3 class="text-2xl font-bold mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">三、文化内涵：从军事屏障到民族精神图腾</h3>
+                        <h4 class="text-xl font-bold mb-3" style="color:#8B4513; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">1. 民族融合的纽带</h4>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            长城并非文明 "分界线"，而是多民族交流交融的桥梁。历代在长城沿线推行屯田戍边、互市贸易政策，中原汉族与匈奴、鲜卑、蒙古等民族在此杂居、互通婚姻。
+                        </p>
+                        <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            茶马互市等边境贸易成为经济大动脉，中原输出茶叶、丝绸、农耕技术，草原输入马匹、皮毛、畜牧技艺，形成南北互补的经济循环，推动文化互鉴与民族融合，成为中华民族 "多元一体" 格局的生动见证。
+                        </p>
+                        
+                        <h4 class="text-xl font-bold mb-3" style="color:#8B4513; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">2. 文学与精神象征</h4>
+                        <p class="text-black leading-relaxed mb-4" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            长城是中国文学的经典意象，从唐代王昌龄《出塞》"秦时明月汉时关，万里长征人未还"，到宋代范仲淹《渔家傲・秋思》"塞下秋来风景异，衡阳雁去无留意"，再到近代 "把我们的血肉，筑成我们新的长城"，长城承载着家国情怀、戍边壮志与民族觉醒。
+                        </p>
+                        <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            它褪去军事色彩后，升华为中华民族的精神脊梁，象征坚韧不拔、自强不息、团结御侮的民族品格，成为国家认同与民族自信的标志性文化符号。
+                        </p>
+                        
+                        <h4 class="text-xl font-bold mb-3" style="color:#8B4513; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">3. 世界遗产价值</h4>
+                        <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            1987 年，长城被列入《世界文化遗产名录》，是人类历史上修筑时间最长、分布范围最广、体量最大的线性文化遗产。其建筑智慧与工程规模，展现了古代中国的生产力水平与战略思想，成为全人类共同的文化财富。
+                        </p>
+                        
+                        <h3 class="text-2xl font-bold mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">四、当代价值：从历史遗存到文化名片</h3>
+                        <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:1rem; line-height:1.8; font-weight:bold;">
+                            如今，长城既是国家级文物保护单位，也是中国对外展示的文化名片。通过长城国家文化公园建设，古老长城焕发新生，既承载着历史记忆，也成为文旅融合、文化传承的重要载体，持续向世界传递中华文明的深厚底蕴与开放包容的精神。
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 相册部分（保留三张卡片） -->
+            <div class="mb-8">
+                <h3 class="text-2xl font-bold mb-6 text-center" style="color:#6B3410; font-family:'SimSun','STSong',serif;">相册</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- 历史意义卡片 -->
+                    <div class="bg-white bg-opacity-30 rounded-xl shadow-lg overflow-hidden transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                          <div class="h-80 overflow-hidden">
+                              <img src="相册一.jpg" alt="相册一" class="w-full h-full object-cover rounded-xl">
+                          </div>
+                      </div>
+                    
+                    <!-- 建筑特点卡片 -->
+                    <div class="bg-white bg-opacity-30 rounded-xl shadow-lg overflow-hidden transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                          <div class="h-80 overflow-hidden">
+                              <img src="相册二.jpg" alt="相册二" class="w-full h-full object-cover rounded-xl">
+                          </div>
+                      </div>
+                    
+                    <!-- 文化价值卡片 -->
+                    <div class="bg-white bg-opacity-30 rounded-xl shadow-lg overflow-hidden transform transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
+                          <div class="h-80 overflow-hidden">
+                              <img src="相册三.jpg" alt="相册三" class="w-full h-full object-cover rounded-xl">
+                          </div>
+                      </div>
+                </div>
+            </div>
+            
+            <!-- 底部按钮 -->
+            <div class="mt-12 flex justify-center space-x-6">
+                <a href="achievements.html#achievements" class="inline-flex items-center px-6 py-3 rounded-lg text-white transition-colors duration-300 hover:bg-opacity-90" style="background:#8B4513; font-family:'SimSun','STSong',serif;">
+                    <i class="fa fa-arrow-left mr-2"></i> 返回建筑成就
+                </a>
+                <a href="achievements.html" class="inline-flex items-center px-6 py-3 rounded-lg text-white transition-colors duration-300 hover:bg-opacity-90" style="background:#6B3410; font-family:'SimSun','STSong',serif;">
+                    <i class="fa fa-home mr-2"></i> 返回首页
+                </a>
+            </div>
+        </div>
+    </section>
+
+    </div>
+    <!-- 半透明白底容器结束 -->
+
+    <!-- 页脚 -->
+    <footer class="text-white py-2" style="background-color: rgb(99, 18, 22);">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-1 md:mb-0">
+                    <div class="flex items-center">
+                        <h3 class="text-base font-bold">中国古代建筑成就</h3>
+                    </div>
+                    <p class="mt-0.5 text-xs" style="color:#FFFFFF; font-family:'KaiTi','楷体',serif; font-weight:bold;">古今辉映，天地为诗。</p>
+                </div>
+                <div class="flex space-x-2">
+                    <a href="index.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-home text-sm"></i>
+                    </a>
+                    <a href="index.html#achievements" class="hover:text-accent transition-colors">
+                        <i class="fa fa-building text-sm"></i>
+                    </a>
+                    <a href="index.html#scientists" class="hover:text-accent transition-colors">
+                        <i class="fa fa-user text-sm"></i>
+                    </a>
+                    <a href="index.html#works" class="hover:text-accent transition-colors">
+                        <i class="fa fa-book text-sm"></i>
+                    </a>
+                    <a href="index.html#culture" class="hover:text-accent transition-colors">
+                        <i class="fa fa-pagelines text-sm"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-2 pt-1 border-t border-secondary text-center text-xs">
+                <p>© 2026 中国古代建筑成就 | 弘扬中华优秀传统文化</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 滚动渐变效果
+        function handleScroll() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                const elementVisible = 150;
+                
+                // 元素进入视口时添加active类
+                if (elementTop < window.innerHeight - elementVisible && elementBottom > 0) {
+                    element.classList.add('active');
+                } else {
+                    // 元素离开视口时移除active类，以便再次滚动时重新触发效果
+                    element.classList.remove('active');
+                }
+            });
+        }
+
+        // 初始检查
+        window.addEventListener('DOMContentLoaded', handleScroll);
+        // 滚动时检查
+        window.addEventListener('scroll', handleScroll);
+    </script>
+
+    <script src="transition.js"></script>
+    </div>
+</body>
+</html>

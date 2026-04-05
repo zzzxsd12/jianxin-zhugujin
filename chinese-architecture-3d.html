@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中国传统建筑基础结构</title>
+    <link href="按钮2.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'SimSun', 'STSong', serif;
+            background-color: #f8f5f0;
+            color: #333;
+            overflow: hidden;
+        }
+        
+        .container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            padding: 20px;
+            text-align: center;
+            background-color: #8B4513;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .main {
+            flex: 1;
+            position: relative;
+        }
+        
+        #model-container {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .footer {
+            padding: 10px;
+            text-align: center;
+            background-color: #8B4513;
+            color: white;
+            font-size: 0.9rem;
+        }
+        
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 9px 20px;
+            background: transparent;
+            color: #F5E8B0;
+            border: 2px solid rgba(212, 175, 55, 0.75);
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-family: 'SimSun', 'STSong', serif;
+            letter-spacing: 0.05em;
+            z-index: 10;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 0 0 1px rgba(212,175,55,0.3);
+        }
+        
+        .back-button:hover {
+            background: linear-gradient(135deg, #F0D159, #B8860B);
+            color: #3E2723;
+            border-color: #D4AF37;
+            border-radius: 12px;
+            box-shadow: 0 0 0 8px transparent;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            max-height: 80vh;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            z-index: 10;
+        }
+        
+        .info-panel h2 {
+            font-size: 1.2rem;
+            color: #8B4513;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #D2B48C;
+            padding-bottom: 10px;
+        }
+        
+        .info-panel h3 {
+            font-size: 1rem;
+            color: #8B4513;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .info-panel p {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .structure-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .structure-button {
+            padding: 6px 12px;
+            background-color: #D2B48C;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .structure-button:hover {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        .structure-button.active {
+            background-color: #8B4513;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .back-button {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .info-panel {
+                width: 90%;
+                right: 5%;
+                left: 5%;
+                top: 80px;
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>中国传统建筑基础结构</h1>
+        </div>
+        
+        <div class="main">
+            <button class="back-button" onclick="window.location.href='achievements.html'">← 返回主页</button>
+            <div id="model-container"></div>
+            <div class="info-panel">
+                <h2>中国传统建筑基础结构</h2>
+                <div class="structure-buttons">
+                    <button class="structure-button active" onclick="showStructureInfo('all')">整体结构</button>
+                    <button class="structure-button" onclick="showStructureInfo('platform')">台基</button>
+                    <button class="structure-button" onclick="showStructureInfo('columns')">柱梁</button>
+                    <button class="structure-button" onclick="showStructureInfo('dougong')">斗拱</button>
+                    <button class="structure-button" onclick="showStructureInfo('roof')">屋顶</button>
+                </div>
+                <div id="structure-info">
+                    <p>中国传统建筑以木结构为主，具有独特的建筑体系和美学价值。其基础结构主要包括台基、柱梁、斗拱和屋顶四个部分，每个部分都有其独特的功能和美学意义。</p>
+                    <h3>台基</h3>
+                    <p>台基是建筑物的基础部分，位于地面之上，承托着整个建筑。它不仅具有承重作用，还能防止雨水侵蚀和潮气上升，同时也是等级制度的象征，台基越高，建筑的等级越高。</p>
+                    <h3>柱梁</h3>
+                    <p>柱梁是中国传统建筑的骨架，由立柱和横梁组成。立柱支撑横梁，横梁支撑屋顶，形成一个完整的框架结构。这种木结构体系具有良好的抗震性能，是中国传统建筑的核心技术之一。</p>
+                    <h3>斗拱</h3>
+                    <p>斗拱是中国传统建筑特有的构件，位于柱顶和屋顶之间，起到传递荷载、抗震和装饰的作用。它由斗、拱、昂等构件组成，结构精巧，造型优美，是中国传统建筑的重要标志。</p>
+                    <h3>屋顶</h3>
+                    <p>屋顶是中国传统建筑的重要组成部分，不仅具有遮风挡雨的功能，还具有独特的美学价值。常见的屋顶形式有庑殿顶、歇山顶、悬山顶等，屋顶的形式和装饰也体现了建筑的等级和风格。</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            操作提示：拖拽旋转 / 滚轮缩放
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <script>
+        // 初始化场景
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf8f5f0);
+        
+        // 初始化相机
+        const container = document.getElementById('model-container');
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(5, 3, 8);
+        camera.lookAt(0, 0, 0);
+        
+        // 初始化渲染器
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+        
+        // 轨道控制器
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.enableZoom = true;
+        
+        // 添加光源
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+        scene.add(ambientLight);
+        
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        directionalLight.position.set(10, 10, 5);
+        directionalLight.castShadow = true;
+        scene.add(directionalLight);
+        
+        // 存储所有结构对象
+        let structures = {
+            platform: null,
+            columns: [],
+            beams: [],
+            dougongs: [],
+            roof: null
+        };
+        
+        // 传统建筑配色
+        const colors = {
+            platform: new THREE.MeshPhongMaterial({ color: 0x8B4513 }), // 棕色台基
+            columns: new THREE.MeshPhongMaterial({ color: 0x8B0000 }), // 深红色柱子
+            beams: new THREE.MeshPhongMaterial({ color: 0x8B4513 }), // 棕色梁
+            dougongs: new THREE.MeshPhongMaterial({ color: 0xD2B48C }), // 木色斗拱
+            roof: new THREE.MeshPhongMaterial({ color: 0x8B0000 }) // 深红色屋顶
+        };
+        
+        // 创建简化的中式古建筑模型
+        function createChineseArchitecture() {
+            // 台基
+            const platformGeometry = new THREE.BoxGeometry(8, 0.5, 6);
+            const platform = new THREE.Mesh(platformGeometry, colors.platform);
+            platform.position.y = -0.25;
+            platform.receiveShadow = true;
+            scene.add(platform);
+            structures.platform = platform;
+            
+            // 柱子
+            const columnGeometry = new THREE.CylinderGeometry(0.3, 0.3, 4, 32);
+            
+            const columns = [
+                [-3, 2, 2],
+                [3, 2, 2],
+                [-3, 2, -2],
+                [3, 2, -2]
+            ];
+            
+            columns.forEach(([x, y, z]) => {
+                const column = new THREE.Mesh(columnGeometry, colors.columns);
+                column.position.set(x, y, z);
+                column.castShadow = true;
+                scene.add(column);
+                structures.columns.push(column);
+            });
+            
+            // 梁
+            const beamGeometry = new THREE.BoxGeometry(6.6, 0.4, 0.4);
+            
+            // 横向梁
+            const beam1 = new THREE.Mesh(beamGeometry, colors.beams);
+            beam1.position.set(0, 4, 2);
+            beam1.castShadow = true;
+            scene.add(beam1);
+            structures.beams.push(beam1);
+            
+            const beam2 = new THREE.Mesh(beamGeometry, colors.beams);
+            beam2.position.set(0, 4, -2);
+            beam2.castShadow = true;
+            scene.add(beam2);
+            structures.beams.push(beam2);
+            
+            // 纵向梁
+            const beam3Geometry = new THREE.BoxGeometry(0.4, 0.4, 4.6);
+            const beam3 = new THREE.Mesh(beam3Geometry, colors.beams);
+            beam3.position.set(-3, 4, 0);
+            beam3.castShadow = true;
+            scene.add(beam3);
+            structures.beams.push(beam3);
+            
+            const beam4 = new THREE.Mesh(beam3Geometry, colors.beams);
+            beam4.position.set(3, 4, 0);
+            beam4.castShadow = true;
+            scene.add(beam4);
+            structures.beams.push(beam4);
+            
+            // 斗拱
+            const dougongGeometry = new THREE.BoxGeometry(1, 0.8, 1);
+            
+            const dougongs = [
+                [-3, 3.6, 2],
+                [3, 3.6, 2],
+                [-3, 3.6, -2],
+                [3, 3.6, -2]
+            ];
+            
+            dougongs.forEach(([x, y, z]) => {
+                const dougong = new THREE.Mesh(dougongGeometry, colors.dougongs);
+                dougong.position.set(x, y, z);
+                dougong.castShadow = true;
+                scene.add(dougong);
+                structures.dougongs.push(dougong);
+            });
+            
+            // 屋顶
+            const roofGeometry = new THREE.ConeGeometry(6, 3, 4);
+            const roof = new THREE.Mesh(roofGeometry, colors.roof);
+            roof.position.y = 6;
+            roof.rotation.y = Math.PI / 4;
+            roof.castShadow = true;
+            scene.add(roof);
+            structures.roof = roof;
+        }
+        
+        // 显示特定结构
+        function showStructure(structure) {
+            // 隐藏所有结构
+            if (structures.platform) structures.platform.visible = false;
+            structures.columns.forEach(column => column.visible = false);
+            structures.beams.forEach(beam => beam.visible = false);
+            structures.dougongs.forEach(dougong => dougong.visible = false);
+            if (structures.roof) structures.roof.visible = false;
+            
+            // 显示选中的结构
+            switch(structure) {
+                case 'all':
+                    if (structures.platform) structures.platform.visible = true;
+                    structures.columns.forEach(column => column.visible = true);
+                    structures.beams.forEach(beam => beam.visible = true);
+                    structures.dougongs.forEach(dougong => dougong.visible = true);
+                    if (structures.roof) structures.roof.visible = true;
+                    break;
+                case 'platform':
+                    if (structures.platform) structures.platform.visible = true;
+                    break;
+                case 'columns':
+                    structures.columns.forEach(column => column.visible = true);
+                    break;
+                case 'dougong':
+                    structures.dougongs.forEach(dougong => dougong.visible = true);
+                    break;
+                case 'roof':
+                    if (structures.roof) structures.roof.visible = true;
+                    break;
+            }
+        }
+        
+        // 创建模型
+        createChineseArchitecture();
+        
+        // 动画循环
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        
+        // 响应式调整
+        window.addEventListener('resize', function() {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+        
+        // 启动动画
+        animate();
+        
+        // 结构信息切换函数
+        function showStructureInfo(structure) {
+            // 移除所有按钮的active类
+            const buttons = document.querySelectorAll('.structure-button');
+            buttons.forEach(button => button.classList.remove('active'));
+            
+            // 为当前点击的按钮添加active类
+            event.target.classList.add('active');
+            
+            // 获取信息容器
+            const infoContainer = document.getElementById('structure-info');
+            
+            // 显示对应的3D结构
+            showStructure(structure);
+            
+            // 根据选择的结构显示不同的信息
+            switch(structure) {
+                case 'all':
+                    infoContainer.innerHTML = `
+                        <p>中国传统建筑以木结构为主，具有独特的建筑体系和美学价值。其基础结构主要包括台基、柱梁、斗拱和屋顶四个部分，每个部分都有其独特的功能和美学意义。</p>
+                        <h3>台基</h3>
+                        <p>台基是建筑物的基础部分，位于地面之上，承托着整个建筑。它不仅具有承重作用，还能防止雨水侵蚀和潮气上升，同时也是等级制度的象征，台基越高，建筑的等级越高。</p>
+                        <h3>柱梁</h3>
+                        <p>柱梁是中国传统建筑的骨架，由立柱和横梁组成。立柱支撑横梁，横梁支撑屋顶，形成一个完整的框架结构。这种木结构体系具有良好的抗震性能，是中国传统建筑的核心技术之一。</p>
+                        <h3>斗拱</h3>
+                        <p>斗拱是中国传统建筑特有的构件，位于柱顶和屋顶之间，起到传递荷载、抗震和装饰的作用。它由斗、拱、昂等构件组成，结构精巧，造型优美，是中国传统建筑的重要标志。</p>
+                        <h3>屋顶</h3>
+                        <p>屋顶是中国传统建筑的重要组成部分，不仅具有遮风挡雨的功能，还具有独特的美学价值。常见的屋顶形式有庑殿顶、歇山顶、悬山顶等，屋顶的形式和装饰也体现了建筑的等级和风格。</p>
+                    `;
+                    break;
+                case 'platform':
+                    infoContainer.innerHTML = `
+                        <h3>台基</h3>
+                        <p>台基是建筑物的基础部分，位于地面之上，承托着整个建筑。</p>
+                        <p><strong>功能：</strong></p>
+                        <ul>
+                            <li>承重：承受建筑物的全部重量，均匀传递到地基</li>
+                            <li>防水：防止雨水侵蚀和潮气上升</li>
+                            <li>防潮：保持建筑内部干燥</li>
+                            <li>等级象征：台基的高度和装饰体现建筑的等级</li>
+                        </ul>
+                        <p><strong>类型：</strong></p>
+                        <ul>
+                            <li>普通台基：一般建筑使用</li>
+                            <li>须弥座：高级建筑使用，有复杂的雕刻装饰</li>
+                            <li>复合型台基：多层台基，用于宫殿等重要建筑</li>
+                        </ul>
+                        <p><strong>构造：</strong>通常由砖石砌筑而成，表面铺墁方砖或条石，边缘有石栏杆和排水口。</p>
+                    `;
+                    break;
+                case 'columns':
+                    infoContainer.innerHTML = `
+                        <h3>柱梁</h3>
+                        <p>柱梁是中国传统建筑的骨架，由立柱和横梁组成，形成木构架体系。</p>
+                        <p><strong>立柱：</strong></p>
+                        <ul>
+                            <li>功能：支撑横梁和屋顶的重量</li>
+                            <li>材质：通常使用木材，如楠木、樟木等</li>
+                            <li>形式：圆形或方形，有柱础和柱头装饰</li>
+                        </ul>
+                        <p><strong>横梁：</strong></p>
+                        <ul>
+                            <li>功能：连接立柱，支撑屋顶檩条</li>
+                            <li>类型：大梁、枋、檩等</li>
+                            <li>结构：与立柱榫卯连接，形成稳定的框架</li>
+                        </ul>
+                        <p><strong>特点：</strong>木构架体系具有良好的抗震性能，通过榫卯连接，在地震时能够吸收能量，减少破坏。</p>
+                    `;
+                    break;
+                case 'dougong':
+                    infoContainer.innerHTML = `
+                        <h3>斗拱</h3>
+                        <p>斗拱是中国传统建筑特有的构件，位于柱顶和屋顶之间，是中国传统建筑的重要标志。</p>
+                        <p><strong>组成：</strong></p>
+                        <ul>
+                            <li>斗：方形木块，位于拱的两端</li>
+                            <li>拱：弓形短木，连接斗和昂</li>
+                            <li>昂：斜置的构件，前端向下倾斜</li>
+                        </ul>
+                        <p><strong>功能：</strong></p>
+                        <ul>
+                            <li>传递荷载：将屋顶的重量传递到立柱</li>
+                            <li>抗震：吸收地震能量，增强建筑稳定性</li>
+                            <li>装饰：丰富建筑外观，体现等级制度</li>
+                            <li>扩大檐口：增加屋檐深度，保护墙体</li>
+                        </ul>
+                        <p><strong>等级：</strong>斗拱的数量和复杂度是建筑等级的重要标志，宫殿、寺庙等高级建筑使用复杂的斗拱。</p>
+                    `;
+                    break;
+                case 'roof':
+                    infoContainer.innerHTML = `
+                        <h3>屋顶</h3>
+                        <p>屋顶是中国传统建筑的重要组成部分，不仅具有实用功能，还具有独特的美学价值。</p>
+                        <p><strong>形式：</strong></p>
+                        <ul>
+                            <li>庑殿顶：四面坡，等级最高，用于宫殿、寺庙</li>
+                            <li>歇山顶：四面坡加两侧坡，等级次之</li>
+                            <li>悬山顶：两面坡，屋檐悬出墙外</li>
+                            <li>硬山顶：两面坡，屋檐与山墙齐平</li>
+                            <li>攒尖顶：锥形屋顶，用于亭、阁等</li>
+                        </ul>
+                        <p><strong>构造：</strong></p>
+                        <ul>
+                            <li>屋面：覆盖瓦件，如琉璃瓦、青瓦等</li>
+                            <li>屋脊：屋顶的最高处，有正脊、垂脊等</li>
+                            <li>鸱吻：屋脊两端的装饰构件，具有防火寓意</li>
+                            <li>飞檐：屋檐向上翘起，增加建筑的美感</li>
+                        </ul>
+                        <p><strong>意义：</strong>屋顶的形式和装饰体现了建筑的等级和风格，是中国传统建筑美学的重要组成部分。</p>
+                    `;
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>

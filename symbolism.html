@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>象征意义 - 中国古代建筑文化</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#3E2723',
+                        light: '#F5F5DC',
+                        earth: '#A0522D',
+                        wood: '#8FBC8F',
+                        water: '#6495ED',
+                        fire: '#CD5C5C',
+                        metal: '#B0C4DE'
+                    },
+                    fontFamily: {
+                        traditional: ['Source Code Pro', '思源等宽', 'SimSun', 'STSong', 'serif'],
+                        kai: ['KaiTi', '楷体', 'serif'],
+                        sans: ['Noto Sans SC', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .fade-in {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 1s ease-out, transform 1s ease-out;
+            }
+            .fade-in.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        }
+    </style>
+</head>
+<body class="font-traditional bg-cover bg-fixed text-white" style="background-image: linear-gradient(rgba(0, 0, 0, 0.3), rgba(139, 69, 19, 0.3)), url('背景1.jpg'); background-size: cover; background-attachment: fixed; background-position: center; filter: brightness(1.1) contrast(1.1) saturate(1.2);">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <nav class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fa fa-pagelines text-2xl"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" onclick="window.history.back(); return false;" class="hover:text-secondary transition-colors flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="achievements.html#achievements" class="hover:text-secondary transition-colors">建筑成就</a>
+                    <a href="achievements.html#scientists" class="hover:text-secondary transition-colors">杰出科学家</a>
+                    <a href="achievements.html#works" class="hover:text-secondary transition-colors">建筑著作</a>
+                    <a href="achievements.html#culture" class="hover:text-secondary transition-colors">建筑文化</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-2">
+                <a href="#" onclick="window.history.back(); return false;" class="hover:text-secondary transition-colors py-2 flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="achievements.html#achievements" class="hover:text-secondary transition-colors py-2">建筑成就</a>
+                <a href="achievements.html#scientists" class="hover:text-secondary transition-colors py-2">杰出科学家</a>
+                <a href="achievements.html#works" class="hover:text-secondary transition-colors py-2">建筑著作</a>
+                <a href="achievements.html#culture" class="hover:text-secondary transition-colors py-2">建筑文化</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 半透明白底容器 -->
+    <div class="min-h-[100vh] h-auto bg-white bg-opacity-30 mx-2 md:mx-4 lg:mx-8 rounded-lg shadow-xl">
+
+    <!-- 象征意义大图 -->
+    <div class="max-w-[98%] mx-auto h-[40vh] md:h-[60vh] relative banner overflow-hidden">
+        <img src="象征图.jpg" alt="象征意义" class="w-full h-full object-cover transform transition-transform duration-10000 hover:scale-110">
+        <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/60 flex items-center justify-center">
+            <div class="text-center title-box relative p-6 md:p-8 animate-float" style="background-color: rgba(139, 69, 19, 0.3); border: 2px solid rgba(210, 180, 140, 0.6); border-radius: 12px; max-width: 90%; md:max-width: 700px; z-index: 1;">
+                <!-- 天地大同图标 - 位于标题右上方，仿照印章位置 -->
+                <div class="absolute -top-4 -right-4 transform rotate-15 animate-pulse-slow" style="z-index: 2; opacity: 0.7;">
+                    <img src="天地大同.png" alt="天地大同" class="w-10 h-10 md:w-16 lg:w-20 object-contain" style="filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.7)); mix-blend-mode: multiply;">
+                </div>
+                <h1 class="text-3xl md:text-5xl lg:text-7xl font-bold text-white text-shadow mb-4" style="font-family: 'Source Code Pro','思源等宽','SimSun','STSong',serif; letter-spacing: 0.15em; text-shadow: 3px 3px 10px rgba(0,0,0,0.9), 0 0 30px rgba(200,150,50,0.6);">象征意义</h1>
+                <p class="text-white text-lg md:text-xl lg:text-2xl" style="font-family: 'KaiTi','楷体',serif; font-weight:bold; text-shadow: 2px 2px 6px rgba(0,0,0,0.9); letter-spacing: 0.15em;">文化符号 精神寄托</p>
+                <div class="mt-6 flex justify-center space-x-4">
+                    <div class="w-3 h-3 rounded-full bg-earth animate-pulse"></div>
+                    <div class="w-3 h-3 rounded-full bg-wood animate-pulse" style="animation-delay: 0.5s;"></div>
+                    <div class="w-3 h-3 rounded-full bg-water animate-pulse" style="animation-delay: 1s;"></div>
+                    <div class="w-3 h-3 rounded-full bg-fire animate-pulse" style="animation-delay: 1.5s;"></div>
+                    <div class="w-3 h-3 rounded-full bg-metal animate-pulse" style="animation-delay: 2s;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 象征意义详细介绍 -->
+    <section class="py-8 md:py-16 bg-transparent fade-in">
+        <div class="container mx-auto px-4" style="position:relative;z-index:1;">
+            
+            <!-- 左侧图片右侧介绍布局 -->
+            <div class="bg-white bg-opacity-30 rounded-xl shadow-lg overflow-hidden mb-8 md:mb-12 backdrop-blur-sm">
+                <div class="flex flex-col md:flex-row">
+                    <!-- 左侧图片区域 -->
+                    <div class="flex flex-col mx-auto md:mx-0 md:ml-4 md:ml-6 my-4 md:my-0 h-full" style="width: 90%; md:width: 18cm;">
+                        <!-- 象征意义图片 -->
+                        <div class="w-full h-full overflow-hidden rounded-lg border-2 md:border-4 border-amber-800 shadow-xl transform transition-all duration-500 hover:shadow-2xl hover:scale-[1.02]">
+                            <img src="象征图.jpg" alt="象征意义" class="w-full h-full object-cover transform transition-transform duration-7000 hover:scale-110">
+                        </div>
+                    </div>
+                    <!-- 右侧介绍 -->
+                    <div class="w-full md:w-2/3 p-6 md:p-8 md:pr-8 lg:pr-12">
+                        <div class="border-l-4 border-earth pl-4 mb-8">
+                            <h3 class="text-xl md:text-2xl font-bold mb-4 md:mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">一、文化简介：建筑中的符号语言</h3>
+                            <p class="text-black leading-relaxed mb-4 md:mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                中国古代建筑中的各种装饰元素都具有象征意义，这些象征意义反映了中华民族的文化信仰、价值观和审美观念。在古代建筑中，象征意义贯穿于建筑的各个部分，从整体布局到细节装饰，形成了一套完整的符号语言系统。
+                            </p>
+                        </div>
+                        
+                        <div class="border-l-4 border-wood pl-4 mb-8">
+                            <h3 class="text-xl md:text-2xl font-bold mb-4 md:mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">二、常见象征元素：文化符号的多样性</h3>
+                            <ul class="list-none text-black space-y-3 md:space-y-4 mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-wood text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">1</span>
+                                    <span><strong>龙</strong>：象征皇权和吉祥，是中国古代最具代表性的象征元素之一</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-water text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">2</span>
+                                    <span><strong>凤</strong>：象征祥瑞和高贵，常与龙一起出现，象征雌雄和谐</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-fire text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">3</span>
+                                    <span><strong>麒麟</strong>：象征仁德和吉祥，是一种瑞兽，象征太平盛世</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-earth text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">4</span>
+                                    <span><strong>牡丹</strong>：象征富贵和繁荣，是中国传统名花之一</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-metal text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">5</span>
+                                    <span><strong>松竹梅</strong>：象征高洁和坚韧，被称为"岁寒三友"</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="inline-block w-6 h-6 rounded-full bg-wood text-white flex items-center justify-center mr-3 mt-1 flex-shrink-0">6</span>
+                                    <span><strong>云纹</strong>：象征高升和吉祥，常用于建筑装饰</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="border-l-4 border-water pl-4 mb-8">
+                            <h3 class="text-xl md:text-2xl font-bold mb-4 md:mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">三、应用实例：象征元素的具体运用</h3>
+                            <p class="text-black leading-relaxed mb-4 md:mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                中国古代许多著名建筑都运用了丰富的象征元素，如北京故宫的龙纹装饰、天坛的圆形设计、苏州园林的四季花卉等，这些象征元素不仅美化了建筑，也传递了丰富的文化内涵。
+                            </p>
+                            <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                例如，故宫的太和殿作为皇权的象征，其建筑装饰中大量使用龙纹，以彰显皇帝的权威；天坛的圆形设计象征天圆地方的宇宙观，体现了中国古代的哲学思想。
+                            </p>
+                        </div>
+                        
+                        <div class="border-l-4 border-fire pl-4 mb-8">
+                            <h3 class="text-xl md:text-2xl font-bold mb-4 md:mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">四、历史发展：象征意义的演变</h3>
+                            <p class="text-black leading-relaxed mb-4 md:mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                象征意义在中国古代建筑中的应用有着悠久的历史。早在原始社会时期，人们就开始在建筑中使用象征元素，如图腾崇拜等。夏商周时期，象征意义开始与礼制相结合，成为等级制度的重要体现。
+                            </p>
+                            <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                秦汉时期，象征意义进一步发展，成为国家意识形态的重要组成部分；唐宋时期达到高峰，象征元素更加丰富多样；明清时期更加成熟和规范，形成了一套完整的象征体系。
+                            </p>
+                        </div>
+                        
+                        <div class="border-l-4 border-metal pl-4 mb-8">
+                            <h3 class="text-xl md:text-2xl font-bold mb-4 md:mb-6" style="color:#6B3410; font-family:'Source Han Mono','思源等宽',monospace; font-weight:bold;">五、文化内涵：精神寄托与价值观念</h3>
+                            <p class="text-black leading-relaxed mb-4 md:mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                象征元素反映了中国古代人民的信仰与崇拜、价值观和审美观念。这些象征意义不仅是中国古代建筑的重要特征，也是中国传统文化的重要组成部分，反映了中华民族的智慧和创造力。
+                            </p>
+                            <p class="text-black leading-relaxed mb-6" style="font-family:'KaiTi','楷体',serif; font-size:0.9rem md:1rem; line-height:1.6 md:1.8; font-weight:bold;">
+                                通过这些象征元素，我们可以了解中国古代人民的精神世界和价值取向，感受到中国传统文化的深厚底蕴和独特魅力。象征意义不仅是建筑的装饰，更是文化的载体和精神的寄托。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 相册部分 -->
+            <div class="mb-8 md:mb-12">
+                <div class="text-center mb-8">
+                    <h3 class="text-xl md:text-3xl font-bold mb-4 md:mb-6 inline-block relative" style="color:#6B3410; font-family:'SimSun','STSong',serif;">
+                        象征元素展示
+                        <span class="absolute -bottom-2 left-0 w-full h-1 bg-earth"></span>
+                    </h3>
+                    <p class="text-gray-700 max-w-2xl mx-auto" style="font-family:'KaiTi','楷体',serif;">探索中国古代建筑中丰富的象征元素与文化内涵</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 md:gap-8">
+                    <!-- 象征意义卡片 -->
+                    <div class="bg-white bg-opacity-40 rounded-xl shadow-lg overflow-hidden transform transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 hover:scale-[1.02] group">
+                          <div class="h-48 sm:h-64 md:h-80 overflow-hidden relative">
+                              <img src="象征图.jpg" alt="象征意义" class="w-full h-full object-cover rounded-xl transform transition-transform duration-7000 group-hover:scale-110">
+                              <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                                  <div class="p-4 text-white">
+                                      <h4 class="text-lg font-bold" style="font-family:'KaiTi','楷体',serif;">象征意义</h4>
+                                      <p class="text-sm">建筑中的文化符号</p>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                    
+                    <!-- 故宫图片 -->
+                    <div class="bg-white bg-opacity-40 rounded-xl shadow-lg overflow-hidden transform transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 hover:scale-[1.02] group">
+                          <div class="h-48 sm:h-64 md:h-80 overflow-hidden relative">
+                              <img src="故宫.jpg" alt="故宫" class="w-full h-full object-cover rounded-xl transform transition-transform duration-7000 group-hover:scale-110">
+                              <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                                  <div class="p-4 text-white">
+                                      <h4 class="text-lg font-bold" style="font-family:'KaiTi','楷体',serif;">故宫</h4>
+                                      <p class="text-sm">皇权的象征</p>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                    
+                    <!-- 天坛图片 -->
+                    <div class="bg-white bg-opacity-40 rounded-xl shadow-lg overflow-hidden transform transition-all duration-500 hover:shadow-2xl hover:-translate-y-2 hover:scale-[1.02] group">
+                          <div class="h-48 sm:h-64 md:h-80 overflow-hidden relative">
+                              <img src="天坛.jpg" alt="天坛" class="w-full h-full object-cover rounded-xl transform transition-transform duration-7000 group-hover:scale-110">
+                              <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                                  <div class="p-4 text-white">
+                                      <h4 class="text-lg font-bold" style="font-family:'KaiTi','楷体',serif;">天坛</h4>
+                                      <p class="text-sm">天圆地方的象征</p>
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+                </div>
+            </div>
+            
+            <!-- 底部按钮 -->
+            <div class="mt-12 md:mt-16 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                <a href="culture.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#8B4513; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-arrow-left mr-3"></i> 返回建筑文化
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+                <a href="achievements.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#6B3410; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-home mr-3"></i> 返回首页
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    </div>
+    <!-- 半透明白底容器结束 -->
+
+    <!-- 底部导航 -->
+    <footer class="bg-primary text-white py-2">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-1 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-pagelines text-2xl"></i>
+                        <h2 class="text-base font-bold">中国古代建筑成就</h2>
+                    </div>
+                    <p class="mt-0.5 text-xs" style="color:#FFFFFF; font-family:'KaiTi','楷体',serif; font-weight:bold;">文化符号，精神寄托。</p>
+                </div>
+                <div class="flex space-x-2">
+                    <a href="index.html" class="hover:text-accent transition-colors">
+                        <i class="fa fa-home text-sm"></i>
+                    </a>
+                    <a href="index.html#achievements" class="hover:text-accent transition-colors">
+                        <i class="fa fa-building text-sm"></i>
+                    </a>
+                    <a href="index.html#scientists" class="hover:text-accent transition-colors">
+                        <i class="fa fa-user text-sm"></i>
+                    </a>
+                    <a href="index.html#works" class="hover:text-accent transition-colors">
+                        <i class="fa fa-book text-sm"></i>
+                    </a>
+                    <a href="index.html#culture" class="hover:text-accent transition-colors">
+                        <i class="fa fa-pagelines text-sm"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-2 pt-1 border-t border-secondary text-center text-xs">
+                <p>© 2026 中国古代建筑成就 | 弘扬中华优秀传统文化</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 滚动渐变效果
+        function handleScroll() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementBottom = element.getBoundingClientRect().bottom;
+                const elementVisible = 150;
+                
+                // 元素进入视口时添加active类
+                if (elementTop < window.innerHeight - elementVisible && elementBottom > 0) {
+                    element.classList.add('active');
+                } else {
+                    // 元素离开视口时移除active类，以便再次滚动时重新触发效果
+                    element.classList.remove('active');
+                }
+            });
+        }
+
+        // 初始检查
+        window.addEventListener('DOMContentLoaded', handleScroll);
+        // 滚动时检查
+        window.addEventListener('scroll', handleScroll);
+    </script>
+    <script src="transition.js"></script>
+</body>
+</html>

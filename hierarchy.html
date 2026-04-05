@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>等级制度 - 中国古代建筑文化</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#5D2E00',
+                        light: '#F5F5DC'
+                    },
+                    fontFamily: {
+                        traditional: ['SimSun', 'STSong', 'serif'],
+                        sans: ['Montserrat', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': {
+                                transform: 'translateY(0)'
+                            },
+                            '50%': {
+                                transform: 'translateY(-10px)'
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .custom-scrollbar {
+                scrollbar-width: thin;
+                scrollbar-color: #8B4513 #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 8px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background-color: #8B4513;
+                border-radius: 20px;
+                border: 3px solid #F5F5DC;
+            }
+            .text-gradient {
+                background: linear-gradient(90deg, #8B4513, #CD853F);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .fade-in {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 1s ease-out, transform 1s ease-out;
+            }
+            .fade-in.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+        }
+    </style>
+    <style>
+        body {
+            font-family: 'SimSun', 'STSong', serif;
+            background-color: #F5F5DC;
+            color: #333;
+        }
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #CD853F;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .banner-section {
+            position: relative;
+            height: 60vh;
+            background-image: url('等级制度.jpg');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .banner-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-24 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" onclick="window.history.back(); return false;" class="nav-link text-lg flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="achievements.html" class="nav-link text-lg">首页</a>
+                    <a href="ancient-architecture-news.html" class="nav-link text-lg">建筑新闻</a>
+                    <a href="achievements.html" class="nav-link text-lg">建筑成就</a>
+                    <a href="scientists.html" class="nav-link text-lg">杰出科学家</a>
+                    <a href="works.html" class="nav-link text-lg">建筑著作</a>
+                    <a href="culture.html" class="nav-link text-lg">建筑文化</a>
+                    <a href="chinese-architecture-3d.html" class="nav-link text-lg">基础结构展示</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#" onclick="window.history.back(); return false;" class="nav-link py-2 text-lg flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">首页</a>
+                <a href="ancient-architecture-news.html" class="nav-link py-2 text-lg">建筑新闻</a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">建筑成就</a>
+                <a href="scientists.html" class="nav-link py-2 text-lg">杰出科学家</a>
+                <a href="works.html" class="nav-link py-2 text-lg">建筑著作</a>
+                <a href="culture.html" class="nav-link py-2 text-lg">建筑文化</a>
+                <a href="chinese-architecture-3d.html" class="nav-link py-2 text-lg">基础结构展示</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 横幅部分 -->
+    <section class="banner-section">
+        <div class="banner-content">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">等级制度</h1>
+            <p class="text-xl md:text-2xl">中国古代建筑的等级体系与文化内涵</p>
+        </div>
+    </section>
+
+    <!-- 主要内容 -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-4 md:px-24">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+            <!-- 图文排版部分 -->
+            <div class="mb-16 flex flex-col md:flex-row gap-6">
+                <!-- 左侧文字（有颜色区域） -->
+                <div class="bg-[#DEC4A0] p-6 rounded-lg md:w-1/2" style="height: 11cm; overflow: auto;">
+                    <h2 class="text-2xl font-bold mb-8 text-[#3C2814]" style="font-family: 'Ma Shan Zheng', cursive;">等级制度概述</h2>
+                    <div class="text-[#4B3723]" style="font-family: 'Noto Serif SC', serif;">
+                        <p class="text-lg mb-4">
+                            中国古代建筑严格遵循等级制度，不同等级的建筑在规模、形式和装饰上都有明确的规定，体现了封建社会的等级观念。等级制度是中国古代建筑的重要特征之一，贯穿于建筑的各个方面。
+                        </p>
+                        <p class="text-lg mb-4">
+                            等级制度在中国古代社会中扮演着重要角色，它不仅是社会等级结构的体现，也是维护社会秩序的重要手段。通过建筑的等级差异，人们可以直观地感受到社会的层级结构。
+                        </p>
+                        <p class="text-lg mb-4">
+                            从宫殿到民居，从屋顶形式到装饰色彩，等级制度无处不在，形成了一套完整的建筑等级体系，反映了中国古代社会的政治、经济和文化特征。
+                        </p>
+                    </div>
+                </div>
+                <!-- 右侧图片（白色区域） -->
+                <div class="md:w-1/2 p-6">
+                    <div class="mb-4">
+                        <img src="等级制度.jpg" alt="等级制度" class="w-full h-auto max-h-96 object-contain rounded-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 等级体现 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: '行书', 'STXingkai', 'KaiTi', serif;">等级体现</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <!-- 等级卡片 1 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-building text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">规模等级</h3>
+                            <p class="text-gray-700">宫殿 > 王府 > 官署 > 民居，规模大小严格按照等级规定</p>
+                        </div>
+                    </div>
+                    <!-- 等级卡片 2 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-home text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">屋顶形式</h3>
+                            <p class="text-gray-700">庑殿顶 > 歇山顶 > 悬山顶 > 硬山顶，等级依次降低</p>
+                        </div>
+                    </div>
+                    <!-- 等级卡片 3 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-columns text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">开间数</h3>
+                            <p class="text-gray-700">帝王建筑九开间，诸侯七开间，大夫五开间，严格遵循礼制</p>
+                        </div>
+                    </div>
+                    <!-- 等级卡片 4 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-paint-brush text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">色彩等级</h3>
+                            <p class="text-gray-700">帝王建筑用黄色琉璃瓦，诸侯用绿色，普通官员用灰色</p>
+                        </div>
+                    </div>
+                    <!-- 等级卡片 5 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-diamond text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">装饰等级</h3>
+                            <p class="text-gray-700">龙纹仅限帝王使用，其他官员按等级使用不同的装饰图案</p>
+                        </div>
+                    </div>
+                    <!-- 等级卡片 6 -->
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-key text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">门钉数量</h3>
+                            <p class="text-gray-700">帝王宫殿门钉九行九列，诸侯七行七列，等级分明</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史发展 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: '行书', 'STXingkai', 'KaiTi', serif;">历史发展</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">夏商周时期</h3>
+                                <p class="text-sm">萌芽阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    等级制度开始在建筑中体现，如宫殿、宗庙等建筑的规模和形式都有严格的规定，初步形成了建筑等级体系的雏形。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">秦汉时期</h3>
+                                <p class="text-sm">发展阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    等级制度进一步发展，形成了一套完整的建筑等级体系，建筑的规模、形式和装饰都有明确的等级规定。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">唐宋时期</h3>
+                                <p class="text-sm">完善阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    等级制度更加完善和严格，建筑等级体系更加细化，对不同等级建筑的规定更加明确。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <div class="md:w-1/4 bg-primary text-white p-4 rounded-lg text-center">
+                                <h3 class="text-xl font-bold">明清时期</h3>
+                                <p class="text-sm">鼎盛阶段</p>
+                            </div>
+                            <div class="md:w-3/4">
+                                <p class="text-gray-700 leading-relaxed">
+                                    等级制度达到鼎盛，建筑等级体系更加成熟和规范，对建筑的各个方面都有详细的等级规定。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文化意义 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: '行书', 'STXingkai', 'KaiTi', serif;">文化意义</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">历史意义</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            等级制度是中国古代社会等级制度在建筑上的体现，反映了封建社会的阶级结构和等级观念。虽然等级制度在现代社会已经被废除，但其对中国古代建筑的影响仍然深远，是研究中国古代社会和建筑文化的重要资料。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            通过建筑的等级差异，我们可以了解中国古代社会的政治结构、社会阶层和文化价值观念，为研究中国古代历史提供了重要的实物资料。
+                        </p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-xl font-bold mb-4 text-primary">现代意义</h3>
+                        <p class="text-gray-700 leading-relaxed mb-4">
+                            等级制度对中国古代建筑的保护具有重要意义，通过了解等级制度，可以更好地理解和保护古代建筑的历史价值和文化内涵。虽然等级制度在现代社会已经被废除，但其对建筑设计的影响仍然存在。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            现代建筑设计中，建筑的功能分区、空间层次等概念，在一定程度上受到了传统等级制度的影响，体现了对传统文化的传承和创新。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 互动等级展示 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">等级制度互动展示</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-level="1">
+                            <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-crown text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">帝王级</h3>
+                            <p class="text-gray-600 text-sm">宫殿建筑</p>
+                        </div>
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-level="2">
+                            <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-building text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">诸侯级</h3>
+                            <p class="text-gray-600 text-sm">王府建筑</p>
+                        </div>
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-level="3">
+                            <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-institution text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">官员级</h3>
+                            <p class="text-gray-600 text-sm">官署建筑</p>
+                        </div>
+                        <div class="interactive-card bg-white rounded-lg shadow p-6 text-center cursor-pointer transition-all duration-300 hover:shadow-xl hover:-translate-y-2" data-level="4">
+                            <div class="w-16 h-16 bg-gray-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-home text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">民宅级</h3>
+                            <p class="text-gray-600 text-sm">民居建筑</p>
+                        </div>
+                    </div>
+                    <div class="mt-8 p-6 bg-white rounded-lg shadow">
+                        <h3 class="text-2xl font-bold mb-4 text-primary" id="level-title">等级制度详情</h3>
+                        <p class="text-gray-700 leading-relaxed" id="level-description">
+                            点击上方卡片查看不同等级建筑的详细信息
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史案例 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">等级制度历史案例</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <img src="故宫.jpg" alt="故宫" class="w-full h-64 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">故宫</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                故宫是中国明清两代的皇家宫殿，是等级制度的最高体现。其建筑规模宏大，屋顶采用最高等级的庑殿顶，黄色琉璃瓦，九开间布局，体现了帝王的至高无上地位。
+                            </p>
+                            <p class="text-gray-700 leading-relaxed">
+                                故宫的建筑布局严格遵循等级制度，从午门到太和殿，再到乾清宫，等级依次递减，体现了封建社会的等级秩序。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg shadow overflow-hidden">
+                        <img src="孔庙.jpg" alt="孔庙" class="w-full h-64 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold mb-3">孔庙</h3>
+                            <p class="text-gray-700 leading-relaxed mb-4">
+                                孔庙是祭祀孔子的场所，其建筑等级仅次于皇家宫殿。孔庙采用歇山顶，绿色琉璃瓦，体现了对儒家文化的尊崇。
+                            </p>
+                            <p class="text-gray-700 leading-relaxed">
+                                孔庙的建筑布局也遵循等级制度，从棂星门到大成殿，等级依次递增，体现了对孔子的尊重和对儒家文化的重视。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 等级制度影响 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">等级制度的影响</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-history text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-center">历史影响</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                等级制度对中国古代建筑的发展产生了深远影响，形成了独特的建筑风格和体系，成为中国古代文化的重要组成部分。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-culture text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-center">文化影响</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                等级制度反映了中国古代社会的文化价值观念，体现了儒家思想中的等级观念和礼仪制度，是中国传统文化的重要体现。
+                            </p>
+                        </div>
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fa fa-building-o text-white text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-center">现代影响</h3>
+                            <p class="text-gray-700 leading-relaxed">
+                                虽然等级制度在现代社会已经被废除，但其对中国建筑的影响仍然存在，现代建筑设计中仍然可以看到传统等级制度的影子。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div class="mt-12 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                <a href="culture.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#8B4513; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-arrow-left mr-3"></i> 返回建筑文化
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+                <a href="achievements.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#6B3410; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-home mr-3"></i> 返回首页
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚版权区 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-4 md:px-24 text-center">
+            <p class="mb-4">Copyright © 中国古代建筑成就. All rights reserved.</p>
+            <div class="flex justify-center items-center space-x-4">
+                <span class="flex items-center">
+                    <i class="fa fa-tiktok text-2xl mr-2"></i>
+                    <span>抖音号: 95902792911</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 滚动动画
+        function checkFade() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        // 初始检查
+        window.addEventListener('load', checkFade);
+        // 滚动时检查
+        window.addEventListener('scroll', checkFade);
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 卡片悬停效果增强
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0,0,0,0.15)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+            });
+        });
+        
+        // 互动等级展示功能
+        const levelData = {
+            1: {
+                title: '帝王级建筑',
+                description: '帝王级建筑是中国古代建筑的最高等级，主要包括宫殿、太庙等皇家建筑。其特点包括：使用最高等级的庑殿顶，黄色琉璃瓦，九开间布局，龙纹装饰，门钉九行九列。代表建筑有故宫、天坛等。'
+            },
+            2: {
+                title: '诸侯级建筑',
+                description: '诸侯级建筑是仅次于帝王级的建筑等级，主要包括王府、郡王府等。其特点包括：使用歇山顶或庑殿顶，绿色琉璃瓦，七开间布局，使用特定的装饰图案。代表建筑有恭王府、醇王府等。'
+            },
+            3: {
+                title: '官员级建筑',
+                description: '官员级建筑根据官员品级不同而有所差异，主要包括官署、府第等。其特点包括：使用悬山顶或硬山顶，灰色瓦，五开间或三开间布局，装饰图案根据品级而定。代表建筑有各地的官署衙门。'
+            },
+            4: {
+                title: '民宅级建筑',
+                description: '民宅级建筑是普通百姓的居住建筑，等级最低。其特点包括：使用硬山顶，灰色瓦，三开间或一开间布局，装饰简单朴素。代表建筑有各地的传统民居，如北京四合院、皖南徽派建筑等。'
+            }
+        };
+        
+        document.querySelectorAll('.interactive-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const level = this.getAttribute('data-level');
+                const levelInfo = levelData[level];
+                
+                document.getElementById('level-title').textContent = levelInfo.title;
+                document.getElementById('level-description').textContent = levelInfo.description;
+                
+                // 添加动画效果
+                const infoBox = document.getElementById('level-description').parentElement;
+                infoBox.style.opacity = '0';
+                setTimeout(() => {
+                    infoBox.style.opacity = '1';
+                }, 100);
+            });
+        });
+    </script>
+    <script src="transition.js"></script>
+</body>
+</html>

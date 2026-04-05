@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>苏州园林 - 中国古代建筑成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#A0522D',
+                        light: '#F5F5DC',
+                        dark: '#6B3410'
+                    },
+                    fontFamily: {
+                        traditional: ['SimSun', 'STSong', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 圆形标签动画样式 */
+        .circle-tag {
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+        
+        .circle-tag.animate {
+            opacity: 1;
+            transform: scale(1);
+            animation: bounceIn 0.6s ease-out forwards;
+        }
+        
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 翻转动画样式 */
+        .content {
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 300ms;
+            border-radius: 50%;
+        }
+        
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        
+        .back {
+            transform: rotateY(180deg);
+        }
+        
+        .circle-tag:hover .content {
+            transform: rotateY(180deg);
+        }
+    </style>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% {
+                    transform: translate(0, 0);
+                }
+                100% {
+                    transform: translate(50px, 50px);
+                }
+            }
+            @keyframes pulse {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 0.8;
+                }
+                100% {
+                    transform: scale(1);
+                    opacity: 0;
+                }
+            }
+            
+
+        }
+    </style>
+</head>
+<body class="font-traditional fade-in" style="background-color: #F5F5DC; background-image: url('苏州园林背景.jpg'); background-size: cover; background-attachment: fixed; background-position: center;">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <nav style="background-color: rgb(108, 134, 80);" class="text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fa fa-pagelines text-2xl text-secondary"></i>
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" onclick="window.history.back(); return false;" class="hover:text-secondary transition-colors text-lg flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="achievements.html" class="hover:text-secondary transition-colors text-lg">首页</a>
+                    <a href="achievements.html#achievements" class="hover:text-secondary transition-colors font-bold text-lg">建筑成就</a>
+                    <a href="achievements.html#scientists" class="hover:text-secondary transition-colors text-lg">杰出科学家</a>
+                    <a href="achievements.html#works" class="hover:text-secondary transition-colors text-lg">建筑著作</a>
+                    <a href="achievements.html#culture" class="hover:text-secondary transition-colors text-lg">建筑文化</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" style="background-color: rgb(108, 134, 80);" class="md:hidden hidden">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#" onclick="window.history.back(); return false;" class="hover:text-secondary transition-colors py-2 text-lg flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="achievements.html" class="hover:text-secondary transition-colors py-2 text-lg">首页</a>
+                <a href="achievements.html#achievements" class="hover:text-secondary transition-colors py-2 font-bold text-lg">建筑成就</a>
+                <a href="achievements.html#scientists" class="hover:text-secondary transition-colors py-2 text-lg">杰出科学家</a>
+                <a href="achievements.html#works" class="hover:text-secondary transition-colors py-2 text-lg">建筑著作</a>
+                <a href="achievements.html#culture" class="hover:text-secondary transition-colors py-2 text-lg">建筑文化</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 苏州园林大图 -->
+    <div class="w-full h-[60vh] relative">
+        <img src="苏州园林文化遗产.jpg" alt="苏州园林" class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+            <div class="text-center px-6 py-8" style="background: rgba(0,0,0,0.45); border: 2px solid rgba(255,220,150,0.5); border-radius: 8px; backdrop-filter: blur(2px); max-width: 700px;">
+                <h1 class="text-4xl md:text-6xl font-bold text-white text-shadow" style="font-family: 'KaiTi','STKaiti','楷体',serif; letter-spacing: 0.2em; text-shadow: 2px 2px 8px rgba(0,0,0,0.8), 0 0 20px rgba(200,150,50,0.4);">苏州园林</h1>
+                <p class="mt-3 text-yellow-200 text-lg md:text-xl" style="font-family: 'KaiTi','STKaiti','楷体',serif; text-shadow: 1px 1px 4px rgba(0,0,0,0.9); letter-spacing: 0.1em;">古典园林艺术典范 · 世界文化遗产</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 苏州园林结构展示 -->
+    <section class="py-12 bg-white" style="padding-left: 2cm; padding-right: 2cm;">
+        <div class="container mx-auto">
+            <div class="max-w-6xl mx-auto">
+                <h3 class="text-2xl font-bold mb-8 text-center" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">苏州园林结构展示</h3>
+                <div class="flex flex-col items-center justify-center">
+                    <div class="w-full max-w-4xl">
+                        <img src="苏州园林结构.jpg" alt="苏州园林结构" class="w-full h-auto rounded-lg shadow-lg">
+                        <p class="mt-4 text-center text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">苏州园林结构示意图，展示了典型苏州园林的布局和组成元素</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 苏州古典园林鉴赏研究 -->
+    <section class="py-16 bg-light" style="padding-left: 2cm; padding-right: 2cm;">
+        <div class="container mx-auto">
+            <div class="max-w-6xl mx-auto">
+                <!-- 标题部分 -->
+                <div class="text-left mb-12 mt-4">
+                    <h1 class="text-5xl font-bold mb-4" style="color:#8B4513; font-family:'KaiTi','STKaiti',serif; text-shadow: 2px 2px 4px rgba(0,0,0,0.2);">苏州园林</h1>
+                </div>
+                
+                <!-- 圆形拱门区域 -->
+                <div class="circle-arch-container relative flex justify-center items-center mb-64">
+                    <!-- 背景圆环 -->
+                    <div class="absolute w-[1000px] h-[1000px] rounded-full border-8 border-amber-200"></div>
+                    
+                    <!-- 中心图片 -->
+                    <div class="relative z-10 w-[660px] h-[660px]">
+                        <img src="苏州园林正中间图形.jpg" alt="苏州园林" class="w-full h-full object-cover rounded-full shadow-lg">
+                    </div>
+                    
+                    <!-- 左上方圆形标签 -->
+                    <div class="circle-tag absolute top-[-30px] left-[15%] transform -translate-x-1/2 -translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('怡园.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">怡园</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">集诸园之长</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 最外层圆正中间圆形标签 -->
+                    <div class="circle-tag absolute top-[-200px] left-[45%] transform -translate-x-1/2 -translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('拙政园.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">拙政园</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">苏州最大园林</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右上方圆形标签 -->
+                    <div class="circle-tag absolute top-[-30px] right-[15%] transform translate-x-1/2 -translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('退思园.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">退思园</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">江南名园之一</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 左下方圆形标签 -->
+                    <div class="circle-tag absolute bottom-[-30px] left-[15%] transform -translate-x-1/2 translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('沧浪亭.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">沧浪亭</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">苏州最古老园林</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 右下方圆形标签 -->
+                    <div class="circle-tag absolute bottom-[-30px] right-[15%] transform translate-x-1/2 translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('耦园.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">耦园</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">爱情之园</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 下方圆形标签 -->
+                    <div class="circle-tag absolute bottom-[-200px] left-[45%] transform -translate-x-1/2 translate-y-1/2 p-0 rounded-full shadow-md border border-amber-300 z-20 w-24 h-24">
+                        <div class="content w-full h-full transform-style-preserve-3d transition-transform-300ms">
+                            <div class="front absolute w-full h-full backface-hidden rounded-full" style="background-image: url('留园.jpg'); background-size: cover; background-position: center;"></div>
+                            <div class="back absolute w-full h-full backface-hidden rounded-full flex flex-col items-center justify-center transform-rotate-y-180" style="background-color: rgba(255, 248, 225, 0.9);">
+                                <div class="text-center text-xs font-bold" style="color:#8B4513; font-family:'SimSun','STSong',serif;">
+                                    <div style="padding: 2px 6px; border-radius: 10px; margin-bottom: 2px;">留园</div>
+                                    <div style="padding: 1px 4px; border-radius: 8px; font-size: 9px;">吴下名园之冠</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+
+                </div>
+                
+
+                
+
+                
+
+                
+                <!-- 苏州园林建筑布局特色 -->
+                <div class="mb-20">
+                    <h3 class="text-2xl font-bold mb-8 text-center" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">苏州园林建筑布局特色</h3>
+                    <div class="bg-amber-50 p-8 rounded-lg shadow-md border border-amber-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-lg font-bold mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">空间布局</h4>
+                                <div class="pl-6 space-y-3 text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">
+                                    <p>以小见大，咫尺之内再造乾坤</p>
+                                    <p>因地制宜，巧妙利用自然地形</p>
+                                    <p>层次分明，通过回廊、假山、花木分隔空间</p>
+                                    <p>移步换景，每处都有不同的景观体验</p>
+                                    <p>虚实结合，建筑与自然环境和谐统一</p>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">建筑特点</h4>
+                                <div class="pl-6 space-y-3 text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">
+                                    <p>以厅堂为中心，周围环绕亭台楼阁</p>
+                                    <p>建筑造型轻巧，色彩淡雅</p>
+                                    <p>门窗设计精美，多采用漏窗、空窗</p>
+                                    <p>匾额楹联点缀，增添文化内涵</p>
+                                    <p>与山水花木有机融合，形成意境之美</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 苏州园林建筑营造技艺 -->
+                <div class="mb-20">
+                    <h3 class="text-2xl font-bold mb-8 text-center" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">苏州园林建筑营造技艺</h3>
+                    <div class="bg-amber-50 p-8 rounded-lg shadow-md border border-amber-200">
+                        <h4 class="text-lg font-bold mb-6" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">建筑材料</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white p-5 rounded-lg shadow-sm border border-amber-100">
+                                <h5 class="font-bold mb-3" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">木材</h5>
+                                <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">以楠木、银杏、香樟等名贵木材为主，用于建筑主体结构和装饰，质地坚硬，纹理美观。</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-lg shadow-sm border border-amber-100">
+                                <h5 class="font-bold mb-3" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">砖瓦</h5>
+                                <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">采用苏州特有的金砖和小青瓦，金砖质地细腻，小青瓦色泽淡雅，为园林建筑增添古朴韵味。</p>
+                            </div>
+                            <div class="bg-white p-5 rounded-lg shadow-sm border border-amber-100">
+                                <h5 class="font-bold mb-3" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">石材</h5>
+                                <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">太湖石、黄石等，用于假山堆叠和建筑基座，形态各异，为园林增添自然之趣。</p>
+                            </div>
+                        </div>
+                        
+                        <h4 class="text-lg font-bold mt-8 mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">营造技艺</h4>
+                        <p class="text-gray-700 mb-4" style="font-family:'STXingkai','KaiTi',serif;">
+                            苏州园林建筑营造技艺注重精细和意境，从设计到施工都体现了工匠的智慧。建筑结构采用榫卯连接，不用一钉一铆，却能保持数百年的稳固。
+                        </p>
+                        <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">
+                            装饰工艺精湛，包括木雕、砖雕、石雕等，题材丰富，刀法细腻。园林建筑的色彩以黑白灰为主，搭配少量红色点缀，形成典雅朴素的风格，与自然环境和谐统一。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 苏州园林建筑成就与影响 -->
+                <div class="mb-12">
+                    <h3 class="text-2xl font-bold mb-8 text-center" style="color:#6B3410; font-family:'FangSong','STFangsong',monospace;">苏州园林建筑成就与影响</h3>
+                    <div class="bg-amber-50 p-8 rounded-lg shadow-md border border-amber-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-lg font-bold mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">历史成就</h4>
+                                <p class="text-gray-700 mb-6" style="font-family:'STXingkai','KaiTi',serif;">
+                                    苏州园林始于春秋时期，发展于唐宋，兴盛于明清，是中国古典园林的杰出代表。现存的苏州园林大多为明清时期的作品，如拙政园、留园、网师园等，均被列为世界文化遗产。
+                                </p>
+                                <h4 class="text-lg font-bold mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">艺术价值</h4>
+                                <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">
+                                    苏州园林将自然美与人工美完美结合，体现了中国传统的哲学思想和审美观念。园林中的建筑、山水、花木等元素相互融合，形成了独特的艺术风格，被誉为"无声的诗，立体的画"。
+                                </p>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-4" style="color:#8B4513; font-family:'FangSong','STFangsong',monospace;">国际影响</h4>
+                                <p class="text-gray-700 mb-4" style="font-family:'STXingkai','KaiTi',serif;">
+                                    苏州园林以其独特的艺术魅力和文化价值，对世界造园艺术产生了深远的影响。许多国家的园林设计都借鉴了苏州园林的理念和手法，如美国纽约的大都会博物馆中就有仿苏州园林的庭院。
+                                </p>
+                                <p class="text-gray-700 mb-4" style="font-family:'STXingkai','KaiTi',serif;">
+                                    1997年，苏州古典园林被联合国教科文组织列入《世界遗产名录》，成为全人类共同的文化财富，进一步提升了其在国际上的影响力。
+                                </p>
+                                <p class="text-gray-700" style="font-family:'STXingkai','KaiTi',serif;">
+                                    苏州园林不仅是中国古代建筑成就的杰出代表，也是世界园林艺术的瑰宝，展现了中华民族卓越的创造力和审美追求。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer style="background-color: rgb(108, 134, 80); padding-left: 2cm; padding-right: 2cm;" class="text-white py-8">
+        <div class="container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa fa-pagelines text-2xl text-secondary"></i>
+                        <h3 class="text-xl font-bold">中国古代建筑成就</h3>
+                    </div>
+                    <p class="mt-2 text-secondary">弘扬中华优秀自然科学成就</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="index.html" class="hover:text-secondary transition-colors">
+                        <i class="fa fa-home text-xl"></i>
+                    </a>
+                    <a href="index.html#achievements" class="hover:text-secondary transition-colors">
+                        <i class="fa fa-building text-xl"></i>
+                    </a>
+                    <a href="index.html#scientists" class="hover:text-secondary transition-colors">
+                        <i class="fa fa-user text-xl"></i>
+                    </a>
+                    <a href="index.html#works" class="hover:text-secondary transition-colors">
+                        <i class="fa fa-book text-xl"></i>
+                    </a>
+                    <a href="index.html#culture" class="hover:text-secondary transition-colors">
+                        <i class="fa fa-pagelines text-xl"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="mt-8 pt-4 border-t border-secondary text-center text-sm">
+                <p>Copyright © 世界文化遗产 苏州园林. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // 圆形标签动画
+        let animationTriggered = false;
+        
+        function isElementInViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        }
+        
+        function isElementOutOfViewport(el) {
+            const rect = el.getBoundingClientRect();
+            return (
+                rect.bottom < 0 ||
+                rect.top > (window.innerHeight || document.documentElement.clientHeight)
+            );
+        }
+        
+        function triggerCircleAnimation() {
+            const circleTags = document.querySelectorAll('.circle-tag');
+            circleTags.forEach((tag, index) => {
+                setTimeout(() => {
+                    tag.classList.add('animate');
+                }, index * 100);
+            });
+            animationTriggered = true;
+        }
+        
+        function resetCircleAnimation() {
+            const circleTags = document.querySelectorAll('.circle-tag');
+            circleTags.forEach(tag => {
+                tag.classList.remove('animate');
+            });
+            animationTriggered = false;
+        }
+        
+        // 滚动事件监听
+        window.addEventListener('scroll', function() {
+            const circleContainer = document.querySelector('.circle-arch-container');
+            if (circleContainer) {
+                if (isElementInViewport(circleContainer) && !animationTriggered) {
+                    setTimeout(triggerCircleAnimation, 50);
+                } else if (isElementOutOfViewport(circleContainer) && animationTriggered) {
+                    resetCircleAnimation();
+                }
+            }
+        });
+        
+        // 初始检查
+        window.onload = function() {
+            const circleContainer = document.querySelector('.circle-arch-container');
+            if (circleContainer && isElementInViewport(circleContainer)) {
+                setTimeout(triggerCircleAnimation, 50);
+            }
+        };
+    </script>
+
+    <script src="transition.js"></script>
+
+
+</body>
+</html>

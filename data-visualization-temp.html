@@ -1,0 +1,3544 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据可视化 - 中国古代建筑成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <link href="按钮2.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#3E2723',
+                        light: '#F5F5DC'
+                    },
+                    fontFamily: { traditional: ['SimSun','STSong','serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ======= 全局基础 ======= */
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: #1a0e08;
+            color: #F5E8B0;
+            font-family: "Noto Serif SC", "SimSun", serif;
+            overflow-x: hidden;
+        }
+
+        /* ======= 粒子背景画布 ======= */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.55;
+        }
+
+        /* ======= 导航栏 ======= */
+        .nav-bar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(62, 39, 35, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212,175,55,0.3);
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .nav-logo-text {
+            font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+            font-size: 1.15rem;
+            background: linear-gradient(135deg, #F0D159, #D4AF37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.12em;
+        }
+        .nav-links { display: flex; gap: 10px; align-items: center; }
+
+        /* ======= 英雄区 ======= */
+        .hero {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 72px 24px 56px;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -60px; left: 50%;
+            transform: translateX(-50%);
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-badge {
+            display: inline-block;
+            padding: 4px 18px;
+            border: 1px solid rgba(212,175,55,0.5);
+            border-radius: 100px;
+            font-size: 0.78rem;
+            color: #D4AF37;
+            letter-spacing: 0.2em;
+            margin-bottom: 20px;
+            background: rgba(212,175,55,0.06);
+        }
+        .hero-title {
+            font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+            font-size: clamp(2rem, 4.5vw, 3.4rem);
+            font-weight: 900;
+            background: linear-gradient(170deg, #FFF4C2 0%, #F0D159 30%, #D4AF37 60%, #B8860B 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)) drop-shadow(0 0 24px rgba(240,209,89,0.3));
+            line-height: 1.15;
+            margin: 0 0 16px;
+        }
+        .hero-sub {
+            color: rgba(245,232,176,0.65);
+            font-size: 0.95rem;
+            letter-spacing: 0.08em;
+            max-width: 560px;
+            margin: 0 auto 36px;
+            line-height: 1.8;
+        }
+        /* 分隔线 */
+        .deco-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 0 auto 40px;
+            max-width: 400px;
+        }
+        .deco-line span {
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.6), transparent);
+        }
+        .deco-line i { color: #D4AF37; font-size: 0.8rem; }
+
+        /* ======= 数字看板 ======= */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            max-width: 1100px;
+            margin: 0 auto 64px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+        @media (max-width: 900px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 540px)  { .stat-grid { grid-template-columns: 1fr 1fr; gap: 12px; } }
+
+        .stat-card {
+            background: rgba(62,39,35,0.55);
+            border: 1px solid rgba(212,175,55,0.25);
+            border-radius: 14px;
+            padding: 24px 18px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.42s cubic-bezier(0.23,1,0.32,1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: block;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: -40%; left: -40%;
+            width: 180%; height: 180%;
+            background: radial-gradient(circle, rgba(212,175,55,0.12) 0%, transparent 65%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        /* 顶部光线 */
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 20%; right: 20%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .stat-card:hover { border-color: rgba(212,175,55,0.7); transform: translateY(-5px); box-shadow: 0 14px 36px rgba(0,0,0,0.45), 0 0 22px rgba(212,175,55,0.14); }
+        .stat-card:hover::before { opacity: 1; }
+        .stat-card:hover::after  { opacity: 1; }
+        .stat-icon { font-size: 1.7rem; color: #D4AF37; margin-bottom: 12px; transition: transform 0.3s; }
+        .stat-card:hover .stat-icon { transform: scale(1.15); }
+        .stat-num {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #FFF4C2 0%, #F0D159 40%, #D4AF37 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 7px;
+        }
+        .stat-label { font-size: 0.84rem; color: rgba(245,232,176,0.7); letter-spacing: 0.1em; }
+        .stat-desc { font-size: 0.73rem; color: rgba(245,232,176,0.4); margin-top: 4px; }
+
+        /* 展开详情区 */
+        .stat-detail {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.45s cubic-bezier(0.23,1,0.32,1), opacity 0.3s;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .stat-card:hover .stat-detail {
+            max-height: 120px;
+            opacity: 1;
+            margin-top: 12px;
+        }
+        .stat-detail-inner {
+            border-top: 1px solid rgba(212,175,55,0.2);
+            padding-top: 10px;
+            font-size: 0.72rem;
+            color: rgba(245,232,176,0.55);
+            line-height: 1.7;
+            text-align: left;
+        }
+        .stat-detail-tag {
+            display: inline-block;
+            margin: 3px 3px 0 0;
+            padding: 1px 8px;
+            border: 1px solid rgba(212,175,55,0.3);
+            border-radius: 100px;
+            font-size: 0.65rem;
+            color: rgba(212,175,55,0.75);
+        }
+
+        /* ======= 区块标题 ======= */
+        .section-header {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+        .section-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            color: #D4AF37;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .section-title {
+            font-family: "ZCOOL XiaoWei", "Noto Serif SC", serif;
+            font-size: clamp(1.4rem, 2.8vw, 2rem);
+            background: linear-gradient(135deg, #F0D159, #D4AF37, #A07820);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 12px;
+        }
+        .section-line {
+            width: 60px; height: 2px;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+            margin: 0 auto;
+        }
+
+        /* ======= 通用容器 ======= */
+        .content-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            position: relative;
+            z-index: 1;
+        }
+        .section-block {
+            margin-bottom: 72px;
+        }
+
+        /* ======= 图表卡片 ======= */
+        .chart-card {
+            background: rgba(42, 24, 16, 0.75);
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 16px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .chart-card:hover {
+            border-color: rgba(212,175,55,0.45);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(212,175,55,0.08);
+        }
+        .chart-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+            opacity: 0.5;
+        }
+        .chart-title {
+            font-size: 0.95rem;
+            color: #D4AF37;
+            letter-spacing: 0.1em;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .chart-title i { opacity: 0.8; }
+        .chart-subtitle { font-size: 0.75rem; color: rgba(245,232,176,0.4); margin-bottom: 16px; }
+        .chart-box { width: 100%; height: 300px; }
+        .chart-box-lg { width: 100%; height: 380px; }
+        .chart-box-map { width: 100%; height: 420px; }
+
+        /* 图表网格 */
+        .chart-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .chart-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 1100px) {
+            .chart-grid-3 { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* ======= 时间轴 ======= */
+        .timeline-wrap {
+            position: relative;
+            padding: 10px 0;
+        }
+        .timeline-track {
+            position: absolute;
+            left: 50%;
+            top: 0; bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, transparent, rgba(212,175,55,0.5) 10%, rgba(212,175,55,0.5) 90%, transparent);
+            transform: translateX(-50%);
+        }
+        .tl-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .tl-item:nth-child(odd) { flex-direction: row; }
+        .tl-item:nth-child(even) { flex-direction: row-reverse; }
+        .tl-content {
+            flex: 1;
+            background: rgba(42,24,16,0.75);
+            border: 1px solid rgba(212,175,55,0.2);
+            border-radius: 12px;
+            padding: 18px 22px;
+            transition: border-color 0.3s, transform 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        .tl-content:hover { border-color: rgba(212,175,55,0.55); transform: translateY(-3px); }
+        .tl-item:nth-child(odd) .tl-content { margin-right: 40px; }
+        .tl-item:nth-child(even) .tl-content { margin-left: 40px; }
+        .tl-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: #D4AF37;
+            border: 3px solid #1a0e08;
+            box-shadow: 0 0 10px rgba(212,175,55,0.6);
+            z-index: 2;
+            top: 20px;
+        }
+        .tl-dynasty {
+            font-size: 0.72rem;
+            color: #D4AF37;
+            letter-spacing: 0.15em;
+            margin-bottom: 4px;
+        }
+        .tl-name {
+            font-size: 1rem;
+            color: #F5E8B0;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        .tl-desc {
+            font-size: 0.8rem;
+            color: rgba(245,232,176,0.55);
+            line-height: 1.7;
+        }
+        .tl-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .tl-tag {
+            font-size: 0.68rem;
+            padding: 2px 10px;
+            border: 1px solid rgba(212,175,55,0.35);
+            border-radius: 100px;
+            color: rgba(212,175,55,0.8);
+        }
+        @media (max-width: 760px) {
+            .timeline-track { left: 20px; }
+            .tl-item, .tl-item:nth-child(even) { flex-direction: column; padding-left: 50px; }
+            .tl-item:nth-child(odd) .tl-content,
+            .tl-item:nth-child(even) .tl-content { margin: 0; }
+            .tl-dot { left: 20px; }
+        }
+
+        /* ======= 排行榜 ======= */
+        .rank-list { list-style: none; padding: 0; margin: 0; }
+        .rank-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(212,175,55,0.1);
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.2s;
+            border-radius: 8px;
+            padding: 12px 10px;
+        }
+        .rank-item:hover { background: rgba(212,175,55,0.06); }
+        .rank-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; font-weight: 900;
+            flex-shrink: 0;
+        }
+        .rank-num.gold { background: linear-gradient(135deg,#F0D159,#B8860B); color: #3E2723; }
+        .rank-num.silver { background: linear-gradient(135deg,#C0C0C0,#808080); color: #fff; }
+        .rank-num.bronze { background: linear-gradient(135deg,#CD7F32,#8B4513); color: #fff; }
+        .rank-num.normal { background: rgba(212,175,55,0.12); color: #D4AF37; border: 1px solid rgba(212,175,55,0.3); }
+        .rank-info { flex: 1; }
+        .rank-name { font-size: 0.88rem; color: #F5E8B0; margin-bottom: 3px; }
+        .rank-meta { font-size: 0.72rem; color: rgba(245,232,176,0.45); }
+        .rank-bar-wrap { width: 90px; height: 6px; background: rgba(212,175,55,0.12); border-radius: 3px; }
+        .rank-bar { height: 100%; background: linear-gradient(90deg,#D4AF37,#F0D159); border-radius: 3px; transition: width 1.2s cubic-bezier(0.23,1,0.32,1); }
+        .rank-val { font-size: 0.8rem; color: #D4AF37; font-weight: 700; min-width: 36px; text-align: right; }
+
+        /* ======= 进度条指标 ======= */
+        .metric-list { display: flex; flex-direction: column; gap: 16px; }
+        .metric-item {}
+        .metric-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .metric-label { font-size: 0.82rem; color: rgba(245,232,176,0.75); }
+        .metric-val { font-size: 0.82rem; color: #D4AF37; font-weight: 700; }
+        .metric-track { height: 8px; background: rgba(212,175,55,0.12); border-radius: 4px; overflow: hidden; }
+        .metric-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #8B4513, #D4AF37, #F0D159);
+            transition: width 1.5s cubic-bezier(0.23,1,0.32,1);
+            width: 0;
+        }
+
+        /* ======= 滚动入场动画 ======= */
+        .fade-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.23,1,0.32,1);
+        }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+        /* ======= 数字翻滚 ======= */
+        .count-num { display: inline-block; }
+
+        /* ======= 底部 ======= */
+        .page-footer {
+            text-align: center;
+            padding: 32px 24px;
+            border-top: 1px solid rgba(212,175,55,0.15);
+            color: rgba(245,232,176,0.3);
+            font-size: 0.78rem;
+            letter-spacing: 0.1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ======= 地图标注徽标 ======= */
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+            justify-content: center;
+        }
+        .map-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: rgba(245,232,176,0.6);
+        }
+        .map-legend-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+        }
+
+        /* ======= 响应式 ======= */
+        @media (max-width: 640px) {
+            .hero { padding: 48px 16px 36px; }
+            .stat-grid { grid-template-columns: repeat(2,1fr); }
+            .nav-links { gap: 6px; }
+        }
+
+        /* ======= 光影金字塔 ======= */
+        #pyramid-card, #skeleton-card {
+            position: relative;
+        }
+        .pyramid-tooltip, .skeleton-tooltip {
+            position: absolute;
+            background: rgba(20,10,4,0.95);
+            border: 1px solid rgba(212,175,55,0.6);
+            border-radius: 10px;
+            padding: 10px 14px;
+            pointer-events: none;
+            z-index: 20;
+            font-size: 0.78rem;
+            color: #F5E8B0;
+            display: none;
+            backdrop-filter: blur(6px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6), 0 0 14px rgba(212,175,55,0.15);
+            max-width: 180px;
+            line-height: 1.6;
+        }
+        .pyramid-tooltip strong, .skeleton-tooltip strong {
+            color: #F0D159;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .skeleton-tag {
+            display: inline-block;
+            margin: 2px 2px 0 0;
+            padding: 1px 7px;
+            border: 1px solid rgba(0,255,200,0.4);
+            border-radius: 100px;
+            font-size: 0.65rem;
+            color: rgba(0,255,200,0.8);
+        }
+
+        /* ======= 频谱/拓扑 Tab 按钮 ======= */
+        .sp-tab, .topo-tab {
+            padding: 4px 16px;
+            font-size: 0.78rem;
+            font-family: "Noto Serif SC", serif;
+            letter-spacing: 0.08em;
+            border: 1px solid rgba(212,175,55,0.35);
+            border-radius: 100px;
+            background: transparent;
+            color: rgba(245,232,176,0.55);
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .sp-tab:hover, .topo-tab:hover {
+            border-color: rgba(212,175,55,0.7);
+            color: #F0D159;
+        }
+        .sp-tab.active, .topo-tab.active {
+            background: linear-gradient(135deg,rgba(212,175,55,0.22),rgba(212,175,55,0.08));
+            border-color: rgba(212,175,55,0.75);
+            color: #F0D159;
+            box-shadow: 0 0 10px rgba(212,175,55,0.18);
+        }
+
+        /* ======= 数据故事线导览控制 ======= */
+        .story-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: rgba(62, 39, 35, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            color: rgba(245, 232, 176, 0.7);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .story-btn:hover:not(:disabled) {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: rgba(212, 175, 55, 0.5);
+            color: #F0D159;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+        }
+
+        .story-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .story-start-btn {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.25), rgba(212, 175, 55, 0.1));
+            border-color: rgba(212, 175, 55, 0.6);
+        }
+
+        .story-start-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.2));
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* 讲解浮层遮罩 */
+        .story-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .story-overlay:not(.hidden) {
+            pointer-events: auto;
+        }
+
+        .story-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            animation: story-fadeIn 0.3s ease;
+        }
+
+        @keyframes story-fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* 讲解浮层 */
+        .story-tooltip {
+            position: absolute;
+            width: 420px;
+            max-width: calc(100% - 40px);
+            background: linear-gradient(135deg, #3E2723, #2d1810);
+            border: 2px solid rgba(212, 175, 55, 0.6);
+            border-radius: 16px;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.3), 0 8px 32px rgba(0, 0, 0, 0.5);
+            animation: story-popIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10000;
+        }
+
+        @keyframes story-popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .story-tooltip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .story-step-number {
+            font-size: 0.85rem;
+            color: #D4AF37;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+        }
+
+        .story-close-btn {
+            background: none;
+            border: none;
+            color: rgba(245, 232, 176, 0.6);
+            cursor: pointer;
+            padding: 4px;
+            transition: all 0.2s;
+        }
+
+        .story-close-btn:hover {
+            color: #F0D159;
+            transform: rotate(90deg);
+        }
+
+        .story-tooltip-content {
+            padding: 16px 20px;
+        }
+
+        .story-step-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #F0D159;
+            margin: 0 0 12px 0;
+        }
+
+        .story-step-desc {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(245, 232, 176, 0.85);
+            margin: 0;
+        }
+
+        .story-tooltip-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .story-step-counter {
+            font-size: 0.9rem;
+            color: rgba(245, 232, 176, 0.6);
+        }
+
+        .story-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: rgba(212, 175, 55, 0.15);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 6px;
+            color: #F0D159;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .story-nav-btn:hover:not(:disabled) {
+            background: rgba(212, 175, 55, 0.25);
+            border-color: rgba(212, 175, 55, 0.6);
+            transform: translateY(-1px);
+        }
+
+        .story-nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 高亮目标元素 */
+        .story-highlight {
+            position: relative;
+            z-index: 10001;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.6),
+                        0 0 0 8px rgba(212, 175, 55, 0.3),
+                        0 0 40px rgba(212, 175, 55, 0.4);
+            border-radius: 8px;
+            animation: story-highlight-pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes story-highlight-pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.6),
+                            0 0 0 8px rgba(212, 175, 55, 0.3),
+                            0 0 40px rgba(212, 175, 55, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.8),
+                            0 0 0 12px rgba(212, 175, 55, 0.4),
+                            0 0 60px rgba(212, 175, 55, 0.6);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- 导航栏 -->
+<nav class="nav-bar">
+    <a href="achievements.html" class="nav-logo">
+        <i class="fa fa-pagelines" style="color:#D4AF37; font-size:1.3rem;"></i>
+        <span class="nav-logo-text">中国古代建筑成就</span>
+    </a>
+    <div class="nav-links">
+        <a href="achievements.html" class="animated-button">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <span class="text">首页</span>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <div class="circle"></div>
+        </a>
+        <a href="achievements-detail.html" class="animated-button">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <span class="text">建筑成就</span>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <div class="circle"></div>
+        </a>
+        <a href="data-visualization.html" class="animated-button active">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-2"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <span class="text">数据可视化</span>
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="arr-1"><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg>
+            <div class="circle"></div>
+        </a>
+    </div>
+</nav>
+
+<!-- 英雄区 -->
+<section class="hero">
+    <div class="hero-badge">DATA VISUALIZATION · 数据图谱</div>
+    <h1 class="hero-title">中国古代建筑<br>数据图谱</h1>
+    <p class="hero-sub">以数据为笔，以历史为墨<br>透过可视化图表，读懂数千年建筑智慧的深度与广度</p>
+    <div class="deco-line">
+        <span></span><i class="fa fa-diamond"></i><span></span>
+    </div>
+</section>
+
+<!-- 数字看板 -->
+<div class="stat-grid fade-up">
+    <a href="achievements-detail.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-building-o"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="3000">0</span>+</div>
+        <div class="stat-label">年建筑史</div>
+        <div class="stat-desc">有据可查的建筑历史</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                中国建筑体系从夏商时期木构架雏形起，历经三千余年演进，形成世界上延续时间最长的独立建筑体系。
+                <br>
+                <span class="stat-detail-tag">夏商周</span>
+                <span class="stat-detail-tag">秦汉</span>
+                <span class="stat-detail-tag">唐宋</span>
+                <span class="stat-detail-tag">明清</span>
+            </div>
+        </div>
+    </a>
+    <a href="achievements-detail.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-fort-awesome"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="1600">0</span>+</div>
+        <div class="stat-label">处世界遗产</div>
+        <div class="stat-desc">含中国建筑遗址</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                中国是全球拥有世界遗产数量最多的国家之一，其中故宫、长城、敦煌等建筑类遗址享誉全球。
+                <br>
+                <span class="stat-detail-tag">故宫</span>
+                <span class="stat-detail-tag">长城</span>
+                <span class="stat-detail-tag">苏州园林</span>
+                <span class="stat-detail-tag">布达拉宫</span>
+            </div>
+        </div>
+    </a>
+    <a href="scientists-detail.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-user-circle-o"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="48">0</span></div>
+        <div class="stat-label">位杰出建筑师</div>
+        <div class="stat-desc">有史记载的建筑大家</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                从设计故宫的蒯祥，到主持赵州桥的李春，中国古代工匠以其精湛技艺留下了不朽的建筑遗产。
+                <br>
+                <span class="stat-detail-tag">蒯祥</span>
+                <span class="stat-detail-tag">李春</span>
+                <span class="stat-detail-tag">李诫</span>
+                <span class="stat-detail-tag">宇文恺</span>
+            </div>
+        </div>
+    </a>
+    <a href="works-detail.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-book"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="120">0</span>+</div>
+        <div class="stat-label">部建筑典籍</div>
+        <div class="stat-desc">古代建筑著作与图鉴</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                《营造法式》《工程做法则例》《园冶》等典籍系统记录了中国建筑技艺，是世界建筑史的珍贵文献。
+                <br>
+                <span class="stat-detail-tag">营造法式</span>
+                <span class="stat-detail-tag">园冶</span>
+                <span class="stat-detail-tag">木经</span>
+                <span class="stat-detail-tag">考工记</span>
+            </div>
+        </div>
+    </a>
+    <a href="achievements-detail.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-pagelines"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="34">0</span></div>
+        <div class="stat-label">种建筑体系</div>
+        <div class="stat-desc">按功能/地域分类</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                涵盖宫殿、寺庙、民居、园林、陵墓、城郭、桥梁、水利等多种功能体系，地域风格各异，百花齐放。
+                <br>
+                <span class="stat-detail-tag">宫殿</span>
+                <span class="stat-detail-tag">园林</span>
+                <span class="stat-detail-tag">民居</span>
+                <span class="stat-detail-tag">陵墓</span>
+            </div>
+        </div>
+    </a>
+    <a href="chinese-architecture-3d.html" class="stat-card">
+        <div class="stat-icon"><i class="fa fa-cubes"></i></div>
+        <div class="stat-num"><span class="count-num" data-target="8">0</span></div>
+        <div class="stat-label">大结构类型</div>
+        <div class="stat-desc">斗拱/榫卯/藻井等</div>
+        <div class="stat-detail">
+            <div class="stat-detail-inner">
+                斗拱、榫卯、藻井、悬山、歇山、庑殿、攒尖、硬山——八大结构构成中国建筑最核心的技艺基因。
+                <br>
+                <span class="stat-detail-tag">斗拱</span>
+                <span class="stat-detail-tag">榫卯</span>
+                <span class="stat-detail-tag">藻井</span>
+                <span class="stat-detail-tag">歇山顶</span>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- ===== 数据故事线导览控制 ===== -->
+<div class="content-wrap section-block">
+    <div class="section-header">
+        <div class="section-tag">· DATA STORYLINE ·</div>
+        <h2 class="section-title">智能数据故事线</h2>
+        <div class="section-line"></div>
+    </div>
+
+    <!-- 导览控制面板 -->
+    <div class="bg-[#3E2723]/30 backdrop-blur-sm rounded-2xl p-6 border border-[#D4AF37]/20">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div class="flex items-center gap-3">
+                <i class="fa fa-play-circle text-[#D4AF37] text-2xl"></i>
+                <div>
+                    <div class="text-[#F5E8B0] font-bold text-lg">开始导览</div>
+                    <div class="text-[#F5E8B0]/60 text-sm">5个步骤，约8分钟</div>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="story-start" class="story-btn story-start-btn">
+                    <i class="fa fa-play"></i> 开始
+                </button>
+                <button id="story-pause" class="story-btn story-pause-btn" disabled>
+                    <i class="fa fa-pause"></i> 暂停
+                </button>
+                <button id="story-skip" class="story-btn story-skip-btn">
+                    <i class="fa fa-forward"></i> 跳过
+                </button>
+                <button id="story-reset" class="story-btn story-reset-btn">
+                    <i class="fa fa-refresh"></i> 重置
+                </button>
+            </div>
+        </div>
+
+        <!-- 步骤进度条 -->
+        <div class="flex items-center gap-2 mb-4">
+            <div class="flex-1 h-2 bg-[#3E2723] rounded-full overflow-hidden">
+                <div id="story-progress" class="h-full bg-gradient-to-r from-[#D4AF37] to-[#F0D159] rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div id="story-step-indicator" class="text-[#D4AF37] font-bold min-w-[60px] text-center">0/5</div>
+        </div>
+
+        <!-- 当前步骤说明 -->
+        <div id="story-current-step" class="p-4 bg-[#D4AF37]/10 rounded-lg border border-[#D4AF37]/30">
+            <div class="flex items-center gap-2 text-[#F5E8B0]">
+                <i class="fa fa-info-circle"></i>
+                <span>点击"开始"按钮，开始跟随故事线探索中国古代建筑的数据世界</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 讲解浮层 -->
+<div id="story-overlay" class="story-overlay hidden">
+    <div class="story-backdrop"></div>
+    <div id="story-tooltip" class="story-tooltip">
+        <div class="story-tooltip-header">
+            <span id="story-step-number" class="story-step-number">步骤 1</span>
+            <button id="story-close" class="story-close-btn">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <div class="story-tooltip-content">
+            <h3 id="story-step-title" class="story-step-title">朝代建筑留存数量</h3>
+            <p id="story-step-desc" class="story-step-desc">从柱状图中，我们可以看到唐代建筑留存最多，达到156处。这说明唐代建筑技术成熟，且保存相对完好...</p>
+        </div>
+        <div class="story-tooltip-footer">
+            <button id="story-prev" class="story-nav-btn story-prev-btn" disabled>
+                <i class="fa fa-chevron-left"></i> 上一步
+            </button>
+            <span id="story-step-counter" class="story-step-counter">1 / 5</span>
+            <button id="story-next" class="story-nav-btn story-next-btn">
+                下一步 <i class="fa fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+
+<!-- ===== 第一行：两列图表 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· DYNASTY OVERVIEW ·</div>
+        <h2 class="section-title">朝代建筑数量与规模分布</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-2">
+        <!-- 柱状图：朝代建筑留存数量 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-bar-chart"></i> 各朝代重要建筑留存数量</div>
+            <div class="chart-subtitle">按朝代统计现存有历史记载的重要建筑遗迹</div>
+            <div class="chart-box" id="chart-dynasty-bar"></div>
+        </div>
+        <!-- 雷达图：建筑维度综合评分 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-bullseye"></i> 历代建筑综合成就雷达</div>
+            <div class="chart-subtitle">从技术、美学、规模、影响力等六维度综合评估</div>
+            <div class="chart-box" id="chart-radar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 第二行：三列图表 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· TYPE & MATERIAL ·</div>
+        <h2 class="section-title">建筑类型与材料工艺</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-3">
+        <!-- 饼图：建筑类型占比 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-pie-chart"></i> 建筑类型分布</div>
+            <div class="chart-subtitle">按功能类别划分现存古建筑</div>
+            <div class="chart-box" id="chart-type-pie"></div>
+        </div>
+        <!-- 玫瑰图：材料使用 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-leaf"></i> 主要材料工艺占比</div>
+            <div class="chart-subtitle">古代建筑中各类材料使用频率</div>
+            <div class="chart-box" id="chart-material-rose"></div>
+        </div>
+        <!-- 折线图：技术演进 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-line-chart"></i> 木结构技术演进曲线</div>
+            <div class="chart-subtitle">各朝代木构建筑技术复杂度指数</div>
+            <div class="chart-box" id="chart-tech-line"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 旭日图：建筑体系层级 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· ARCHITECTURAL HIERARCHY ·</div>
+        <h2 class="section-title">中国古代建筑体系层级图</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-card">
+        <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:280px;">
+                <div class="chart-title"><i class="fa fa-sun-o"></i> 建筑类型三层分类体系</div>
+                <div class="chart-subtitle">从功能大类→建筑类型→代表建筑，层层展开的旭日结构</div>
+                <div style="width:100%;height:480px;" id="chart-sunburst"></div>
+            </div>
+            <div style="width:220px;flex-shrink:0;padding-top:40px;" id="sunburst-legend">
+                <div style="font-size:0.8rem;color:#D4AF37;letter-spacing:0.12em;margin-bottom:14px;">— 图例说明 —</div>
+                <div id="sunburst-legend-items"></div>
+                <div style="margin-top:24px;padding:14px;background:rgba(212,175,55,0.06);border:1px solid rgba(212,175,55,0.18);border-radius:10px;font-size:0.75rem;color:rgba(245,232,176,0.55);line-height:1.75;">
+                    <div style="color:#D4AF37;margin-bottom:6px;font-size:0.8rem;">◆ 如何阅读</div>
+                    <div>• 最内圈为六大功能类别</div>
+                    <div>• 中圈为具体建筑类型</div>
+                    <div>• 最外圈为代表建筑实例</div>
+                    <div style="margin-top:8px;">悬停可查看详细数据<br>扇区面积代表数量比重</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 第三行：地图 + 排行榜 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· GEOGRAPHIC DISTRIBUTION ·</div>
+        <h2 class="section-title">全国古建筑地理分布</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-2" style="grid-template-columns: 1.5fr 1fr;">
+        <!-- 中国地图热力 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-map-marker"></i> 重点古建筑省份分布热力图</div>
+            <div class="chart-subtitle">颜色越深，代表该省份现存重要古建筑数量越多</div>
+            <div class="chart-box-map" id="chart-map"></div>
+            <div class="map-legend">
+                <div class="map-legend-item"><span class="map-legend-dot" style="background:#fff1cc"></span>较少</div>
+                <div class="map-legend-item"><span class="map-legend-dot" style="background:#F0D159"></span>中等</div>
+                <div class="map-legend-item"><span class="map-legend-dot" style="background:#D4AF37"></span>较多</div>
+                <div class="map-legend-item"><span class="map-legend-dot" style="background:#8B4513"></span>最多</div>
+            </div>
+        </div>
+        <!-- 排行榜 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-trophy"></i> 古建筑密集省份排行</div>
+            <div class="chart-subtitle">现存国家级重点文物保护建筑数量 Top 8</div>
+            <ul class="rank-list" id="rank-province"></ul>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 第四行：面积图 + 环形图 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· SCALE & STYLE ·</div>
+        <h2 class="section-title">建筑规模与风格演变</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-2">
+        <!-- 堆叠面积图：宫殿/寺庙/民居规模变化 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-area-chart"></i> 各类建筑规模历史变化（万平方米）</div>
+            <div class="chart-subtitle">宫殿建筑群、宗教建筑群、民居建筑的规模演变趋势</div>
+            <div class="chart-box-lg" id="chart-scale-area"></div>
+        </div>
+        <!-- 指标进度条 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-sliders"></i> 中国建筑与世界建筑体系对比指标</div>
+            <div class="chart-subtitle">以世界建筑综合水平为基准（100分制）</div>
+            <div class="metric-list" id="metric-compare" style="margin-top:12px;">
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">木结构技艺</span><span class="metric-val">96</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="96"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">榫卯工艺复杂度</span><span class="metric-val">98</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="98"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">城市规划体系</span><span class="metric-val">89</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="89"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">抗震结构设计</span><span class="metric-val">82</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="82"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">彩绘装饰艺术</span><span class="metric-val">93</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="93"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">园林设计理念</span><span class="metric-val">97</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="97"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">建筑理论著作</span><span class="metric-val">85</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="85"></div></div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-header"><span class="metric-label">世界文化遗产数</span><span class="metric-val">91</span></div>
+                    <div class="metric-track"><div class="metric-fill" data-width="91"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 装饰纹样·频谱瀑布流 + 建筑结构·等高线拓扑 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· ORNAMENT & STRUCTURE ·</div>
+        <h2 class="section-title">装饰纹样与建筑结构可视化</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-2">
+        <!-- 频谱瀑布流 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-music"></i> 装饰纹样「频谱瀑布流」</div>
+            <div class="chart-subtitle">龙纹 / 雀替 / 雕花 / 彩绘 · 唐代至清代频谱演变</div>
+            <!-- 朝代切换 -->
+            <div id="spectrum-dynasty-tabs" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+                <button class="sp-tab active" data-d="tang">唐代</button>
+                <button class="sp-tab" data-d="song">宋代</button>
+                <button class="sp-tab" data-d="ming">明代</button>
+                <button class="sp-tab" data-d="qing">清代</button>
+            </div>
+            <canvas id="spectrum-canvas" width="600" height="320" style="width:100%;height:320px;display:block;border-radius:8px;"></canvas>
+        </div>
+        <!-- 等高线拓扑图 -->
+        <div class="chart-card">
+            <div class="chart-title"><i class="fa fa-circle-o-notch"></i> 建筑结构「等高线拓扑图」</div>
+            <div class="chart-subtitle">屋顶坡度 · 开间进深 · 台基高度 · 抽象拓扑呈现</div>
+            <div id="topo-dynasty-tabs" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+                <button class="topo-tab active" data-d="tang">唐代</button>
+                <button class="topo-tab" data-d="song">宋代</button>
+                <button class="topo-tab" data-d="ming">明代</button>
+                <button class="topo-tab" data-d="qing">清代</button>
+            </div>
+            <canvas id="topo-canvas" width="600" height="320" style="width:100%;height:320px;display:block;border-radius:8px;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 礼制等级·光影金字塔 + 建筑数据骨架 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· HIERARCHY & SKELETON ·</div>
+        <h2 class="section-title">礼制等级与建筑骨架可视化</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="chart-grid-2">
+        <!-- 光影金字塔 -->
+        <div class="chart-card" id="pyramid-card">
+            <div class="chart-title"><i class="fa fa-chevron-up"></i> 礼制等级「光影金字塔」</div>
+            <div class="chart-subtitle">高度 · 光亮度 · 色温均代表等级 · 悬停投射光柱</div>
+            <canvas id="pyramid-canvas" style="width:100%;height:360px;display:block;border-radius:8px;cursor:crosshair;"></canvas>
+        </div>
+        <!-- 数据骨架线框 -->
+        <div class="chart-card" id="skeleton-card">
+            <div class="chart-title"><i class="fa fa-cubes"></i> 建筑「数据骨架」全息线框</div>
+            <div class="chart-subtitle">赛博国风 · 移动鼠标高亮骨架 · 悬停弹出构件数据</div>
+            <canvas id="skeleton-canvas" style="width:100%;height:360px;display:block;border-radius:8px;cursor:crosshair;"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ===== 时间轴 ===== -->
+<div class="content-wrap section-block fade-up">
+    <div class="section-header">
+        <div class="section-tag">· TIMELINE ·</div>
+        <h2 class="section-title">重大建筑里程碑时间轴</h2>
+        <div class="section-line"></div>
+    </div>
+    <div class="timeline-wrap">
+        <div class="timeline-track"></div>
+
+        <div class="tl-item">
+            <a href="achievements-detail.html" class="tl-content">
+                <div class="tl-dynasty">夏商周 · 约前2070年</div>
+                <div class="tl-name">中国建筑体系奠基</div>
+                <div class="tl-desc">木构架体系初步形成，夯土台基与木构架组合成为中国建筑基本模式，礼制建筑等级制度萌芽。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">木构架</span><span class="tl-tag">夯土台基</span><span class="tl-tag">礼制萌芽</span>
+                </div>
+            </a>
+            <div class="tl-dot"></div>
+        </div>
+
+        <div class="tl-item">
+            <div class="tl-dot"></div>
+            <a href="achievements-detail.html" class="tl-content">
+                <div class="tl-dynasty">秦汉 · 前221—220年</div>
+                <div class="tl-name">宏大工程时代</div>
+                <div class="tl-desc">秦长城、阿房宫、汉长安城等超级工程相继兴建，斗拱结构定型，建筑规模空前，形成中国建筑第一个高峰。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">长城</span><span class="tl-tag">斗拱定型</span><span class="tl-tag">都城规划</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="tl-item">
+            <a href="achievements-detail.html" class="tl-content">
+                <div class="tl-dynasty">隋唐 · 581—907年</div>
+                <div class="tl-name">盛唐建筑黄金时代</div>
+                <div class="tl-desc">大明宫、大雁塔气势磅礴，木构技艺登峰造极。宇文恺规划大兴城（长安），成为世界最大都城，影响东亚建筑体系。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">大明宫</span><span class="tl-tag">大雁塔</span><span class="tl-tag">长安城</span>
+                </div>
+            </a>
+            <div class="tl-dot"></div>
+        </div>
+
+        <div class="tl-item">
+            <div class="tl-dot"></div>
+            <a href="works-detail.html" class="tl-content">
+                <div class="tl-dynasty">宋 · 960—1279年</div>
+                <div class="tl-name">《营造法式》颁布</div>
+                <div class="tl-desc">李诫主编《营造法式》，系统规范建筑设计与施工标准，是世界最早的建筑规范著作之一，标志古代建筑理论成熟。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">营造法式</span><span class="tl-tag">规范体系</span><span class="tl-tag">砖石拱桥</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="tl-item">
+            <a href="achievements-detail.html" class="tl-content">
+                <div class="tl-dynasty">元明清 · 1271—1912年</div>
+                <div class="tl-name">故宫与长城的最终形态</div>
+                <div class="tl-desc">明代北京故宫（1420年建成）与明长城相继竣工，清代圆明园、颐和园代表皇家园林顶峰，建筑群整体规划达到完美。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">故宫</span><span class="tl-tag">明长城</span><span class="tl-tag">颐和园</span>
+                </div>
+            </a>
+            <div class="tl-dot"></div>
+        </div>
+
+        <div class="tl-item">
+            <div class="tl-dot"></div>
+            <a href="scientists-detail.html" class="tl-content">
+                <div class="tl-dynasty">近现代 · 20世纪</div>
+                <div class="tl-name">梁思成开创建筑考古学</div>
+                <div class="tl-desc">梁思成与林徽因系统调查中国古建筑，完成《中国建筑史》，奠定现代建筑保护研究基础，推动古建入选世界遗产。</div>
+                <div class="tl-tags">
+                    <span class="tl-tag">梁思成</span><span class="tl-tag">建筑史</span><span class="tl-tag">遗产保护</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 底部 -->
+<footer class="page-footer">
+    <div>
+        <i class="fa fa-pagelines" style="color:#D4AF37; margin-right:6px;"></i>
+        中国古代建筑成就 · 数据可视化专题 · 数据来源：国家文物局 / 联合国教科文组织
+    </div>
+    <div style="margin-top:8px;">
+        <a href="achievements.html" style="color:rgba(212,175,55,0.5); margin:0 10px; text-decoration:none; font-size:0.72rem;">返回首页</a>
+        <a href="achievements-detail.html" style="color:rgba(212,175,55,0.5); margin:0 10px; text-decoration:none; font-size:0.72rem;">建筑成就</a>
+        <a href="scientists-detail.html" style="color:rgba(212,175,55,0.5); margin:0 10px; text-decoration:none; font-size:0.72rem;">杰出科学家</a>
+        <a href="works-detail.html" style="color:rgba(212,175,55,0.5); margin:0 10px; text-decoration:none; font-size:0.72rem;">建筑著作</a>
+    </div>
+</footer>
+
+<script>
+/* ============================================================
+   粒子背景
+============================================================ */
+(function() {
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    for (let i = 0; i < 70; i++) {
+        particles.push({
+            x: Math.random() * 1920,
+            y: Math.random() * 1080,
+            r: Math.random() * 1.5 + 0.3,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            alpha: Math.random() * 0.5 + 0.1,
+        });
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+            if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(212,175,55,${p.alpha})`;
+            ctx.fill();
+        });
+        requestAnimationFrame(draw);
+    }
+    draw();
+})();
+
+/* ============================================================
+   滚动入场
+============================================================ */
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+/* ============================================================
+   数字翻滚
+============================================================ */
+function animateCount(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1600;
+    const start = performance.now();
+    function step(now) {
+        const t = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.floor(ease * target).toLocaleString();
+        if (t < 1) requestAnimationFrame(step);
+        else el.textContent = target.toLocaleString();
+    }
+    requestAnimationFrame(step);
+}
+const countObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.querySelectorAll('.count-num').forEach(animateCount);
+            countObserver.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.3 });
+document.querySelectorAll('.stat-grid').forEach(el => countObserver.observe(el));
+
+/* ============================================================
+   进度条动画
+============================================================ */
+const metricObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.querySelectorAll('.metric-fill').forEach(bar => {
+                setTimeout(() => { bar.style.width = bar.dataset.width + '%'; }, 200);
+            });
+            metricObserver.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.2 });
+document.querySelectorAll('.chart-card').forEach(el => metricObserver.observe(el));
+
+/* ============================================================
+   ECharts 颜色主题
+============================================================ */
+const GOLD = '#D4AF37';
+const GOLD2 = '#F0D159';
+const BROWN = '#8B4513';
+const CREAM = '#F5E8B0';
+const DARK_BG = 'rgba(42,24,16,0)';
+const TEXT_DIM = 'rgba(245,232,176,0.45)';
+const TEXT_MID = 'rgba(245,232,176,0.7)';
+
+const commonAxis = {
+    axisLine: { lineStyle: { color: 'rgba(212,175,55,0.3)' } },
+    axisTick: { show: false },
+    axisLabel: { color: TEXT_MID, fontSize: 11 },
+    splitLine: { lineStyle: { color: 'rgba(212,175,55,0.08)' } },
+};
+
+/* ============================================================
+   图1：朝代柱状图
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-dynasty-bar');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const dynasties = ['夏商周','秦汉','魏晋南北朝','隋唐','五代宋','元','明','清'];
+    const values   = [12, 58, 24, 145, 320, 48, 580, 860];
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM, fontSize: 12 },
+            formatter: '{b}<br/>留存建筑：{c} 处'
+        },
+        grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+        xAxis: { type: 'category', data: dynasties, ...commonAxis },
+        yAxis: { type: 'value', name: '处', nameTextStyle: { color: TEXT_DIM }, ...commonAxis },
+        series: [{
+            type: 'bar',
+            data: values,
+            barWidth: '55%',
+            itemStyle: {
+                borderRadius: [4,4,0,0],
+                color: new echarts.graphic.LinearGradient(0,0,0,1,[
+                    { offset: 0, color: GOLD2 },
+                    { offset: 1, color: BROWN }
+                ])
+            },
+            emphasis: {
+                itemStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[
+                    { offset: 0, color: '#fff9d0' },
+                    { offset: 1, color: GOLD }
+                ])}
+            },
+            label: {
+                show: true, position: 'top',
+                color: TEXT_MID, fontSize: 10,
+                formatter: '{c}'
+            }
+        }]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图2：雷达图
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-radar');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM }
+        },
+        legend: {
+            data: ['隋唐','宋','明清'],
+            textStyle: { color: TEXT_MID, fontSize: 11 },
+            bottom: 0,
+            icon: 'circle'
+        },
+        radar: {
+            indicator: [
+                { name: '建造技术', max: 100 },
+                { name: '美学成就', max: 100 },
+                { name: '建筑规模', max: 100 },
+                { name: '结构创新', max: 100 },
+                { name: '文化影响', max: 100 },
+                { name: '理论著作', max: 100 },
+            ],
+            shape: 'polygon',
+            center: ['50%','48%'],
+            radius: '62%',
+            axisName: { color: TEXT_MID, fontSize: 11 },
+            splitLine: { lineStyle: { color: 'rgba(212,175,55,0.15)' } },
+            splitArea: { areaStyle: { color: ['rgba(212,175,55,0.03)','rgba(212,175,55,0.07)'] } },
+            axisLine: { lineStyle: { color: 'rgba(212,175,55,0.2)' } }
+        },
+        series: [{
+            type: 'radar',
+            data: [
+                { name: '隋唐', value: [95, 92, 90, 85, 93, 70], areaStyle: { color: 'rgba(212,175,55,0.18)' }, lineStyle: { color: GOLD, width: 2 }, symbol: 'circle', symbolSize: 5, itemStyle: { color: GOLD } },
+                { name: '宋',   value: [78, 88, 65, 92, 85, 96], areaStyle: { color: 'rgba(139,69,19,0.22)' }, lineStyle: { color: BROWN, width: 2 }, symbol: 'circle', symbolSize: 5, itemStyle: { color: BROWN } },
+                { name: '明清', value: [88, 94, 97, 80, 96, 82], areaStyle: { color: 'rgba(205,133,63,0.18)' }, lineStyle: { color: '#CD853F', width: 2 }, symbol: 'circle', symbolSize: 5, itemStyle: { color: '#CD853F' } },
+            ]
+        }]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图3：建筑类型饼图
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-type-pie');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const palette = [GOLD, '#CD853F', BROWN, '#A07820','#5D3A1A','#E8C96A','#7B5833'];
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM },
+            formatter: '{b}<br/>{c}处 ({d}%)'
+        },
+        legend: { orient: 'vertical', right: '2%', top: 'center', textStyle: { color: TEXT_MID, fontSize: 10 }, icon: 'circle' },
+        series: [{
+            type: 'pie',
+            radius: ['38%','68%'],
+            center: ['40%','50%'],
+            data: [
+                { value: 860, name: '宫殿坛庙' },
+                { value: 580, name: '寺观塔幢' },
+                { value: 420, name: '民居村落' },
+                { value: 280, name: '城垣关隘' },
+                { value: 240, name: '桥梁水利' },
+                { value: 180, name: '园林苑囿' },
+                { value: 120, name: '陵墓祠堂' },
+            ].map((d,i) => ({ ...d, itemStyle: { color: palette[i] } })),
+            label: { show: false },
+            emphasis: {
+                label: { show: true, fontSize: 12, color: CREAM, formatter: '{b}\n{d}%' },
+                itemStyle: { shadowBlur: 12, shadowColor: 'rgba(212,175,55,0.4)' }
+            }
+        }]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图4：材料玫瑰图
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-material-rose');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const palette = [GOLD2, GOLD, '#CD853F', BROWN, '#E8C96A', '#A07820'];
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM },
+            formatter: '{b}：{d}%'
+        },
+        series: [{
+            type: 'pie',
+            radius: ['15%','70%'],
+            center: ['50%','50%'],
+            roseType: 'area',
+            data: [
+                { value: 38, name: '木材' },
+                { value: 24, name: '砖石' },
+                { value: 14, name: '夯土' },
+                { value: 11, name: '琉璃瓦' },
+                { value: 8,  name: '铜铁' },
+                { value: 5,  name: '其他' },
+            ].map((d,i) => ({ ...d, itemStyle: { color: palette[i] } })),
+            label: { color: TEXT_MID, fontSize: 10 },
+            emphasis: { itemStyle: { shadowBlur: 10, shadowColor: 'rgba(212,175,55,0.4)' } }
+        }]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图5：技术演进折线
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-tech-line');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const xData = ['商周','秦汉','魏晋','隋唐','宋','元','明','清'];
+    const tech   = [20, 42, 38, 88, 92, 72, 85, 80];
+    const design = [15, 35, 40, 78, 96, 68, 90, 88];
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM, fontSize: 12 }
+        },
+        legend: {
+            data: ['结构技术', '设计艺术'],
+            textStyle: { color: TEXT_MID, fontSize: 11 },
+            bottom: 0, icon: 'circle'
+        },
+        grid: { left: '3%', right: '4%', bottom: '14%', top: '8%', containLabel: true },
+        xAxis: { type: 'category', data: xData, ...commonAxis },
+        yAxis: { type: 'value', name: '指数', max: 100, nameTextStyle: { color: TEXT_DIM }, ...commonAxis },
+        series: [
+            {
+                name: '结构技术', type: 'line', data: tech, smooth: true,
+                lineStyle: { color: GOLD, width: 2.5 },
+                itemStyle: { color: GOLD },
+                areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{ offset:0, color:'rgba(212,175,55,0.3)'}, {offset:1, color:'rgba(212,175,55,0)'}]) },
+                symbol: 'circle', symbolSize: 6
+            },
+            {
+                name: '设计艺术', type: 'line', data: design, smooth: true,
+                lineStyle: { color: '#CD853F', width: 2.5 },
+                itemStyle: { color: '#CD853F' },
+                areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{ offset:0, color:'rgba(205,133,63,0.25)'}, {offset:1, color:'rgba(205,133,63,0)'}]) },
+                symbol: 'circle', symbolSize: 6
+            }
+        ]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图6：中国地图热力
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-map');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+
+    const mapData = [
+        { name: '山西省', value: 280 }, { name: '北京市', value: 240 },
+        { name: '河南省', value: 210 }, { name: '陕西省', value: 195 },
+        { name: '浙江省', value: 185 }, { name: '江苏省', value: 170 },
+        { name: '福建省', value: 160 }, { name: '安徽省', value: 155 },
+        { name: '湖南省', value: 140 }, { name: '四川省', value: 135 },
+        { name: '广东省', value: 120 }, { name: '云南省', value: 115 },
+        { name: '甘肃省', value: 108 }, { name: '山东省', value: 105 },
+        { name: '河北省', value: 98  }, { name: '湖北省', value: 90  },
+        { name: '广西壮族自治区', value: 85 }, { name: '贵州省', value: 80 },
+        { name: '江西省', value: 75  }, { name: '辽宁省', value: 60  },
+        { name: '内蒙古自治区', value: 45 }, { name: '新疆维吾尔自治区', value: 42 },
+        { name: '西藏自治区', value: 38 }, { name: '吉林省', value: 32  },
+        { name: '黑龙江省', value: 28 }, { name: '宁夏回族自治区', value: 25 },
+        { name: '青海省', value: 22  }, { name: '海南省', value: 18  },
+        { name: '天津市', value: 55  }, { name: '上海市', value: 48  },
+        { name: '重庆市', value: 72  }
+    ];
+
+    // 省份详情数据（点击后显示）
+    const provinceDetail = {
+        '山西省': { desc: '华北古建宝库，存有大量唐宋木构建筑', buildings: '应县木塔、佛光寺、南禅寺' },
+        '北京市': { desc: '明清皇家建筑精华荟萃之地', buildings: '故宫、天坛、颐和园' },
+        '河南省': { desc: '中原腹地，历朝都城遗迹丰富', buildings: '少林寺、龙门石窟、白马寺' },
+        '陕西省': { desc: '周秦汉唐历代都城所在', buildings: '大雁塔、大明宫、兵马俑' },
+        '浙江省': { desc: '江南园林与精致民居的代表', buildings: '灵隐寺、绍兴古城、宁波庆元廊桥' },
+        '江苏省': { desc: '苏州园林闻名世界，运河文化丰厚', buildings: '拙政园、留园、明孝陵' },
+        '福建省': { desc: '土楼建筑独树一帜，闽南风格独特', buildings: '永定土楼、泉州开元寺' },
+        '安徽省': { desc: '徽派建筑典型代表，粉墙黛瓦马头墙', buildings: '宏村、西递、歙县古城' },
+        '湖南省': { desc: '楚文化发源地，风景建筑融为一体', buildings: '岳阳楼、凤凰古城' },
+        '四川省': { desc: '盆地古蜀文明，宗教建筑众多', buildings: '乐山大佛、峨眉寺庙群、都江堰' },
+        '广东省': { desc: '岭南建筑体系，祠堂文化发达', buildings: '陈家祠、光孝寺、开平碉楼' },
+        '云南省': { desc: '多民族建筑风貌，世界遗产丰富', buildings: '丽江古城、大理崇圣寺三塔' },
+        '甘肃省': { desc: '丝绸之路要道，石窟艺术圣地', buildings: '莫高窟、嘉峪关、麦积山石窟' },
+        '山东省': { desc: '儒家文化发源地，礼制建筑典范', buildings: '孔庙、孔府、孔林' },
+        '河北省': { desc: '承德避暑山庄与外八庙举世闻名', buildings: '赵州桥、承德避暑山庄、正定古建群' },
+        '湖北省': { desc: '荆楚文化重镇，宗教名山建筑群', buildings: '武当山建筑群、黄鹤楼' },
+        '广西壮族自治区': { desc: '桂系独特地方建筑，明代王城保存完好', buildings: '靖江王城、灵渠' },
+        '贵州省': { desc: '山地苗侗民居独具特色', buildings: '镇远古城、西江千户苗寨' },
+        '江西省': { desc: '赣派建筑与陶瓷文化并重', buildings: '滕王阁、景德镇窑址' },
+        '辽宁省': { desc: '东北清代肇祖建筑保存完好', buildings: '沈阳故宫、关外三陵' },
+        '内蒙古自治区': { desc: '草原民族特色蒙古包与寺庙建筑', buildings: '召庙建筑群' },
+        '新疆维吾尔自治区': { desc: '丝路绿洲城市与石窟艺术', buildings: '克孜尔千佛洞、高昌故城' },
+        '西藏自治区': { desc: '藏传佛教建筑体系独树一帜', buildings: '布达拉宫、大昭寺、扎什伦布寺' },
+        '吉林省': { desc: '高句丽王城遗址列入世界遗产', buildings: '高句丽王城' },
+        '黑龙江省': { desc: '金代遗址保存北方早期建筑风貌', buildings: '瑷珲古城、金上京遗址' },
+        '宁夏回族自治区': { desc: '西夏建筑文化独特，与汉文化融合', buildings: '西夏王陵' },
+        '青海省': { desc: '藏汉交融的高原建筑风貌', buildings: '塔尔寺、互助彩虹寺' },
+        '海南省': { desc: '热带建筑与文化遗迹', buildings: '东坡书院、五公祠' },
+        '天津市': { desc: '近代中西合璧建筑与早期木构代表', buildings: '独乐寺、大沽炮台' },
+        '上海市': { desc: '江南园林精品与近代建筑共存', buildings: '豫园、南翔古猗园' },
+        '重庆市': { desc: '山城建筑奇景，石刻艺术巅峰', buildings: '大足石刻、湖广会馆' }
+    };
+
+    // 创建弹出信息面板 —— 悬浮在地图图表区右上角，不遮挡地图主体
+    const mapContainer = el.parentElement;
+    const infoPanel = document.createElement('div');
+    infoPanel.id = 'map-info-panel';
+    infoPanel.style.cssText = `
+        display: none;
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: linear-gradient(135deg, rgba(30,12,4,0.96), rgba(55,32,22,0.96));
+        border: 1px solid rgba(212,175,55,0.55);
+        border-radius: 12px;
+        padding: 14px 18px;
+        width: 220px;
+        z-index: 20;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.65), 0 0 18px rgba(212,175,55,0.12);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(-6px);
+        transition: opacity 0.28s ease, transform 0.28s ease;
+    `;
+    mapContainer.style.position = 'relative';
+    mapContainer.appendChild(infoPanel);
+
+    // 面板显示/隐藏辅助函数
+    let infoPanelTimer = null;
+    function showInfoPanel(html) {
+        clearTimeout(infoPanelTimer);
+        infoPanel.innerHTML = html;
+        infoPanel.style.display = 'block';
+        // 触发过渡动画
+        requestAnimationFrame(() => {
+            infoPanel.style.opacity = '1';
+            infoPanel.style.transform = 'translateY(0)';
+        });
+        infoPanelTimer = setTimeout(() => {
+            infoPanel.style.opacity = '0';
+            infoPanel.style.transform = 'translateY(-6px)';
+            setTimeout(() => { infoPanel.style.display = 'none'; }, 280);
+        }, 5000);
+    }
+
+    fetch('https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json')
+        .then(r => r.json())
+        .then(geoJson => {
+            echarts.registerMap('china', geoJson);
+            chart.setOption({
+                backgroundColor: DARK_BG,
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(30,14,6,0.96)',
+                    borderColor: 'rgba(212,175,55,0.6)',
+                    borderWidth: 1,
+                    padding: [12, 16],
+                    extraCssText: 'border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,0.5);',
+                    textStyle: {
+                        color: '#F5E8B0',
+                        fontSize: 14,
+                        fontFamily: '"Noto Serif SC", "SimSun", serif',
+                        lineHeight: 22
+                    },
+                    formatter: function(params) {
+                        const found = mapData.find(d => d.name === params.name);
+                        const val = (found && found.value) ? found.value : (params.value || 0);
+                        const detail = provinceDetail[params.name] || {};
+                        let stars = '';
+                        const level = val >= 200 ? 5 : val >= 150 ? 4 : val >= 100 ? 3 : val >= 60 ? 2 : 1;
+                        for (let i = 0; i < 5; i++) stars += i < level ? '★' : '☆';
+                        return `<div style="font-size:15px;font-weight:700;color:#F0D159;margin-bottom:6px;letter-spacing:0.08em;">${params.name}</div>`
+                             + `<div style="color:#D4AF37;font-size:12px;margin-bottom:4px;">${stars} 古建筑数量：<b style="color:#F0D159;font-size:14px;">${val}</b> 处</div>`
+                             + (detail.buildings ? `<div style="color:rgba(245,232,176,0.75);font-size:12px;margin-top:6px;border-top:1px solid rgba(212,175,55,0.2);padding-top:6px;">代表建筑：${detail.buildings}</div>` : '');
+                    }
+                },
+                visualMap: {
+                    min: 0, max: 280,
+                    left: '2%', bottom: '6%',
+                    text: ['多','少'],
+                    textStyle: { color: 'rgba(245,232,176,0.65)', fontSize: 11 },
+                    inRange: { color: ['#2a1810','#4a2c18','#7a4a20','#D4AF37','#F0D159','#8B4513'] },
+                    calculable: true,
+                    itemWidth: 14, itemHeight: 90,
+                    handleStyle: { color: GOLD },
+                    borderColor: 'rgba(212,175,55,0.3)',
+                    borderWidth: 1
+                },
+                series: [{
+                    type: 'map',
+                    map: 'china',
+                    data: mapData,
+                    roam: false,
+                    selectedMode: 'single',
+                    emphasis: {
+                        label: {
+                            show: true,
+                            color: '#3E2723',
+                            fontSize: 11,
+                            fontWeight: 700,
+                            fontFamily: '"Noto Serif SC", serif'
+                        },
+                        itemStyle: {
+                            areaColor: GOLD2,
+                            borderColor: GOLD,
+                            borderWidth: 1.5,
+                            shadowBlur: 12,
+                            shadowColor: 'rgba(212,175,55,0.5)'
+                        }
+                    },
+                    select: {
+                        label: { show: true, color: '#3E2723', fontSize: 12, fontWeight: 700 },
+                        itemStyle: { areaColor: '#F0D159', borderColor: GOLD, borderWidth: 2 }
+                    },
+                    itemStyle: {
+                        areaColor: '#2a1810',
+                        borderColor: 'rgba(212,175,55,0.4)',
+                        borderWidth: 0.8
+                    },
+                    label: {
+                        show: false
+                    }
+                }]
+            });
+
+            // 点击省份显示详情面板（右上角固定）
+            chart.on('click', function(params) {
+                if (!params.name) return;
+                const found = mapData.find(d => d.name === params.name);
+                const val = (found && found.value) ? found.value : (params.value || 0);
+                const detail = provinceDetail[params.name] || {};
+                const level = val >= 200 ? '★★★★★ 极其丰富' : val >= 150 ? '★★★★☆ 非常丰富' : val >= 100 ? '★★★☆☆ 较为丰富' : val >= 60 ? '★★☆☆☆ 一般' : '★☆☆☆☆ 较少';
+                showInfoPanel(`
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                        <span style="font-family:'ZCOOL XiaoWei','Noto Serif SC',serif;font-size:16px;font-weight:700;background:linear-gradient(135deg,#F0D159,#D4AF37);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;">${params.name}</span>
+                        <span style="font-size:10px;color:rgba(212,175,55,0.5);letter-spacing:0.08em;">PROVINCE</span>
+                    </div>
+                    <div style="height:1px;background:linear-gradient(90deg,transparent,rgba(212,175,55,0.35),transparent);margin-bottom:8px;"></div>
+                    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                        <div style="text-align:center;min-width:40px;">
+                            <div style="font-size:28px;font-weight:900;color:#F0D159;line-height:1;">${val}</div>
+                            <div style="font-size:10px;color:rgba(245,232,176,0.45);margin-top:2px;">处</div>
+                        </div>
+                        <div style="flex:1;border-left:1px solid rgba(212,175,55,0.18);padding-left:10px;">
+                            <div style="font-size:11px;color:#D4AF37;margin-bottom:3px;">${level}</div>
+                            <div style="font-size:10.5px;color:rgba(245,232,176,0.6);line-height:1.55;">${detail.desc || '建筑遗存丰富，历史文化价值重大'}</div>
+                        </div>
+                    </div>
+                    ${detail.buildings ? `<div style="background:rgba(212,175,55,0.07);border-radius:7px;padding:6px 10px;font-size:11px;color:rgba(245,232,176,0.7);border:1px solid rgba(212,175,55,0.14);line-height:1.5;"><span style="color:#D4AF37;margin-right:4px;">◆</span>${detail.buildings}</div>` : ''}
+                `);
+            });
+
+        })
+        .catch(() => {
+            chart.setOption({
+                backgroundColor: DARK_BG,
+                title: { text: '地图数据加载中...', textStyle: { color: TEXT_MID }, left: 'center', top: 'middle' }
+            });
+        });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   排行榜
+============================================================ */
+(function() {
+    const data = [
+        { name:'山西省', val:280, meta:'以木结构寺庙著称' },
+        { name:'北京市', val:240, meta:'故宫、天坛等皇家建筑' },
+        { name:'河南省', val:210, meta:'中原腹地，建筑遗存丰富' },
+        { name:'陕西省', val:195, meta:'周秦汉唐都城所在地' },
+        { name:'浙江省', val:185, meta:'江南园林与民居精华' },
+        { name:'江苏省', val:170, meta:'苏州园林世界闻名' },
+        { name:'福建省', val:160, meta:'土楼与闽南建筑独特' },
+        { name:'安徽省', val:155, meta:'徽派建筑典型代表' },
+    ];
+    const max = data[0].val;
+    const container = document.getElementById('rank-province');
+    const rankClasses = ['gold','silver','bronze','normal','normal','normal','normal','normal'];
+    data.forEach((d, i) => {
+        const li = document.createElement('li');
+        const pct = Math.round(d.val / max * 100);
+        li.innerHTML = `
+            <span class="rank-num ${rankClasses[i]}">${i+1}</span>
+            <div class="rank-info">
+                <div class="rank-name">${d.name}</div>
+                <div class="rank-meta">${d.meta}</div>
+            </div>
+            <div class="rank-bar-wrap"><div class="rank-bar" style="width:0" data-w="${pct}"></div></div>
+            <span class="rank-val">${d.val}</span>
+        `;
+        li.style.cursor = 'default';
+        container.appendChild(li);
+    });
+
+    // 进入视口后触发动画
+    const rankObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.querySelectorAll('.rank-bar').forEach((bar, i) => {
+                    setTimeout(() => { bar.style.width = bar.dataset.w + '%'; }, i * 80);
+                });
+                rankObs.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.3 });
+    rankObs.observe(container);
+})();
+
+/* ============================================================
+   图7：堆叠面积图
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-scale-area');
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+    const xData = ['秦汉','魏晋','隋唐','五代宋','元','明','清'];
+    chart.setOption({
+        backgroundColor: DARK_BG,
+        tooltip: {
+            trigger: 'axis',
+            backgroundColor: 'rgba(42,24,16,0.9)',
+            borderColor: 'rgba(212,175,55,0.4)',
+            textStyle: { color: CREAM, fontSize: 12 },
+            axisPointer: { type: 'cross', label: { backgroundColor:'rgba(42,24,16,0.8)' } }
+        },
+        legend: {
+            data: ['宫殿建筑群','宗教建筑群','民居村落'],
+            textStyle: { color: TEXT_MID, fontSize: 11 },
+            bottom: 0, icon: 'circle'
+        },
+        grid: { left: '3%', right: '4%', bottom: '12%', top: '5%', containLabel: true },
+        xAxis: { type: 'category', data: xData, boundaryGap: false, ...commonAxis },
+        yAxis: { type: 'value', name: '万㎡', nameTextStyle: { color: TEXT_DIM }, ...commonAxis },
+        series: [
+            {
+                name: '宫殿建筑群', type: 'line', stack: 'total', smooth: true,
+                data: [120, 40, 320, 180, 90, 560, 480],
+                lineStyle: { color: GOLD, width: 2 }, itemStyle: { color: GOLD },
+                areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(212,175,55,0.5)'},{offset:1,color:'rgba(212,175,55,0.05)'}]) }
+            },
+            {
+                name: '宗教建筑群', type: 'line', stack: 'total', smooth: true,
+                data: [60, 110, 280, 350, 200, 290, 310],
+                lineStyle: { color: '#CD853F', width: 2 }, itemStyle: { color: '#CD853F' },
+                areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(205,133,63,0.45)'},{offset:1,color:'rgba(205,133,63,0.05)'}]) }
+            },
+            {
+                name: '民居村落', type: 'line', stack: 'total', smooth: true,
+                data: [200, 180, 260, 380, 320, 450, 620],
+                lineStyle: { color: BROWN, width: 2 }, itemStyle: { color: BROWN },
+                areaStyle: { color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(139,69,19,0.45)'},{offset:1,color:'rgba(139,69,19,0.05)'}]) }
+            }
+        ]
+    });
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+/* ============================================================
+   图8：旭日图（建筑体系层级）
+============================================================ */
+(function() {
+    const el = document.getElementById('chart-sunburst');
+    if (!el) return;
+    const chart = echarts.init(el, null, { renderer: 'canvas' });
+
+    // 六大类颜色（深→浅渐变配色）
+    const catColors = [
+        { base: '#D4AF37', light: '#F5E070', mid: '#E8C84A', dim: 'rgba(212,175,55,0.15)' }, // 金
+        { base: '#CD853F', light: '#E8A85A', mid: '#D99050', dim: 'rgba(205,133,63,0.15)' }, // 橙棕
+        { base: '#8B4513', light: '#B05A20', mid: '#9A4E1A', dim: 'rgba(139,69,19,0.15)' }, // 深棕
+        { base: '#A07820', light: '#C8A030', mid: '#B08828', dim: 'rgba(160,120,32,0.15)' }, // 土金
+        { base: '#5D8A6C', light: '#7AAF88', mid: '#6A9C7C', dim: 'rgba(93,138,108,0.15)' }, // 苍绿
+        { base: '#7B6BAA', light: '#9B88CC', mid: '#8B78BB', dim: 'rgba(123,107,170,0.15)' }, // 紫灰
+    ];
+
+    const sunData = [
+        {
+            name: '礼制建筑', value: 860,
+            itemStyle: { color: catColors[0].base },
+            children: [
+                {
+                    name: '宫殿', value: 320,
+                    itemStyle: { color: catColors[0].mid },
+                    children: [
+                        { name: '故宫', value: 100, itemStyle: { color: catColors[0].light } },
+                        { name: '阿房宫', value: 60, itemStyle: { color: catColors[0].light } },
+                        { name: '大明宫', value: 80, itemStyle: { color: catColors[0].light } },
+                        { name: '沈阳故宫', value: 80, itemStyle: { color: catColors[0].light } },
+                    ]
+                },
+                {
+                    name: '坛庙', value: 280,
+                    itemStyle: { color: catColors[0].mid },
+                    children: [
+                        { name: '天坛', value: 100, itemStyle: { color: catColors[0].light } },
+                        { name: '太庙', value: 80, itemStyle: { color: catColors[0].light } },
+                        { name: '社稷坛', value: 60, itemStyle: { color: catColors[0].light } },
+                        { name: '孔庙', value: 40, itemStyle: { color: catColors[0].light } },
+                    ]
+                },
+                {
+                    name: '城门楼', value: 260,
+                    itemStyle: { color: catColors[0].mid },
+                    children: [
+                        { name: '午门', value: 80, itemStyle: { color: catColors[0].light } },
+                        { name: '城楼', value: 100, itemStyle: { color: catColors[0].light } },
+                        { name: '角楼', value: 80, itemStyle: { color: catColors[0].light } },
+                    ]
+                }
+            ]
+        },
+        {
+            name: '宗教建筑', value: 580,
+            itemStyle: { color: catColors[1].base },
+            children: [
+                {
+                    name: '佛教建筑', value: 280,
+                    itemStyle: { color: catColors[1].mid },
+                    children: [
+                        { name: '大雁塔', value: 80, itemStyle: { color: catColors[1].light } },
+                        { name: '灵隐寺', value: 70, itemStyle: { color: catColors[1].light } },
+                        { name: '少林寺', value: 70, itemStyle: { color: catColors[1].light } },
+                        { name: '应县木塔', value: 60, itemStyle: { color: catColors[1].light } },
+                    ]
+                },
+                {
+                    name: '道教建筑', value: 180,
+                    itemStyle: { color: catColors[1].mid },
+                    children: [
+                        { name: '武当山', value: 80, itemStyle: { color: catColors[1].light } },
+                        { name: '白云观', value: 60, itemStyle: { color: catColors[1].light } },
+                        { name: '三清山', value: 40, itemStyle: { color: catColors[1].light } },
+                    ]
+                },
+                {
+                    name: '藏传佛教', value: 120,
+                    itemStyle: { color: catColors[1].mid },
+                    children: [
+                        { name: '布达拉宫', value: 60, itemStyle: { color: catColors[1].light } },
+                        { name: '大昭寺', value: 40, itemStyle: { color: catColors[1].light } },
+                        { name: '塔尔寺', value: 20, itemStyle: { color: catColors[1].light } },
+                    ]
+                }
+            ]
+        },
+        {
+            name: '防御建筑', value: 420,
+            itemStyle: { color: catColors[2].base },
+            children: [
+                {
+                    name: '长城', value: 200,
+                    itemStyle: { color: catColors[2].mid },
+                    children: [
+                        { name: '八达岭', value: 70, itemStyle: { color: catColors[2].light } },
+                        { name: '嘉峪关', value: 70, itemStyle: { color: catColors[2].light } },
+                        { name: '山海关', value: 60, itemStyle: { color: catColors[2].light } },
+                    ]
+                },
+                {
+                    name: '城垣关隘', value: 140,
+                    itemStyle: { color: catColors[2].mid },
+                    children: [
+                        { name: '平遥古城', value: 60, itemStyle: { color: catColors[2].light } },
+                        { name: '西安城墙', value: 50, itemStyle: { color: catColors[2].light } },
+                        { name: '大同城墙', value: 30, itemStyle: { color: catColors[2].light } },
+                    ]
+                },
+                {
+                    name: '碉楼', value: 80,
+                    itemStyle: { color: catColors[2].mid },
+                    children: [
+                        { name: '开平碉楼', value: 50, itemStyle: { color: catColors[2].light } },
+                        { name: '土楼', value: 30, itemStyle: { color: catColors[2].light } },
+                    ]
+                }
+            ]
+        },
+        {
+            name: '园林建筑', value: 380,
+            itemStyle: { color: catColors[3].base },
+            children: [
+                {
+                    name: '皇家园林', value: 180,
+                    itemStyle: { color: catColors[3].mid },
+                    children: [
+                        { name: '颐和园', value: 70, itemStyle: { color: catColors[3].light } },
+                        { name: '圆明园', value: 60, itemStyle: { color: catColors[3].light } },
+                        { name: '承德山庄', value: 50, itemStyle: { color: catColors[3].light } },
+                    ]
+                },
+                {
+                    name: '私家园林', value: 140,
+                    itemStyle: { color: catColors[3].mid },
+                    children: [
+                        { name: '拙政园', value: 50, itemStyle: { color: catColors[3].light } },
+                        { name: '留园', value: 40, itemStyle: { color: catColors[3].light } },
+                        { name: '网师园', value: 30, itemStyle: { color: catColors[3].light } },
+                        { name: '个园', value: 20, itemStyle: { color: catColors[3].light } },
+                    ]
+                },
+                {
+                    name: '寺观园林', value: 60,
+                    itemStyle: { color: catColors[3].mid },
+                    children: [
+                        { name: '寒山寺', value: 30, itemStyle: { color: catColors[3].light } },
+                        { name: '西泠印社', value: 30, itemStyle: { color: catColors[3].light } },
+                    ]
+                }
+            ]
+        },
+        {
+            name: '民居建筑', value: 560,
+            itemStyle: { color: catColors[4].base },
+            children: [
+                {
+                    name: '北方民居', value: 200,
+                    itemStyle: { color: catColors[4].mid },
+                    children: [
+                        { name: '四合院', value: 80, itemStyle: { color: catColors[4].light } },
+                        { name: '窑洞', value: 70, itemStyle: { color: catColors[4].light } },
+                        { name: '晋商大院', value: 50, itemStyle: { color: catColors[4].light } },
+                    ]
+                },
+                {
+                    name: '南方民居', value: 220,
+                    itemStyle: { color: catColors[4].mid },
+                    children: [
+                        { name: '徽派民居', value: 80, itemStyle: { color: catColors[4].light } },
+                        { name: '苏州民居', value: 60, itemStyle: { color: catColors[4].light } },
+                        { name: '闽南厝', value: 50, itemStyle: { color: catColors[4].light } },
+                        { name: '岭南民居', value: 30, itemStyle: { color: catColors[4].light } },
+                    ]
+                },
+                {
+                    name: '少数民族', value: 140,
+                    itemStyle: { color: catColors[4].mid },
+                    children: [
+                        { name: '苗族吊脚楼', value: 50, itemStyle: { color: catColors[4].light } },
+                        { name: '藏式碉房', value: 50, itemStyle: { color: catColors[4].light } },
+                        { name: '傣族竹楼', value: 40, itemStyle: { color: catColors[4].light } },
+                    ]
+                }
+            ]
+        },
+        {
+            name: '工程建筑', value: 280,
+            itemStyle: { color: catColors[5].base },
+            children: [
+                {
+                    name: '桥梁', value: 140,
+                    itemStyle: { color: catColors[5].mid },
+                    children: [
+                        { name: '赵州桥', value: 50, itemStyle: { color: catColors[5].light } },
+                        { name: '卢沟桥', value: 40, itemStyle: { color: catColors[5].light } },
+                        { name: '洛阳桥', value: 30, itemStyle: { color: catColors[5].light } },
+                        { name: '廊桥', value: 20, itemStyle: { color: catColors[5].light } },
+                    ]
+                },
+                {
+                    name: '水利工程', value: 80,
+                    itemStyle: { color: catColors[5].mid },
+                    children: [
+                        { name: '都江堰', value: 40, itemStyle: { color: catColors[5].light } },
+                        { name: '灵渠', value: 20, itemStyle: { color: catColors[5].light } },
+                        { name: '大运河', value: 20, itemStyle: { color: catColors[5].light } },
+                    ]
+                },
+                {
+                    name: '陵墓', value: 60,
+                    itemStyle: { color: catColors[5].mid },
+                    children: [
+                        { name: '秦始皇陵', value: 30, itemStyle: { color: catColors[5].light } },
+                        { name: '明十三陵', value: 20, itemStyle: { color: catColors[5].light } },
+                        { name: '清东陵', value: 10, itemStyle: { color: catColors[5].light } },
+                    ]
+                }
+            ]
+        }
+    ];
+
+    // 渲染图例
+    const legendEl = document.getElementById('sunburst-legend-items');
+    if (legendEl) {
+        const catNames = ['礼制建筑','宗教建筑','防御建筑','园林建筑','民居建筑','工程建筑'];
+        const catVals  = [860, 580, 420, 380, 560, 280];
+        const total = catVals.reduce((a,b) => a+b, 0);
+        legendEl.innerHTML = catNames.map((n, i) => `
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;cursor:pointer;" class="sb-legend-item" data-idx="${i}">
+                <span style="width:12px;height:12px;border-radius:3px;background:${catColors[i].base};flex-shrink:0;box-shadow:0 0 6px ${catColors[i].base}55;"></span>
+                <span style="flex:1;font-size:0.78rem;color:rgba(245,232,176,0.75);">${n}</span>
+                <span style="font-size:0.75rem;color:${catColors[i].base};font-weight:700;">${Math.round(catVals[i]/total*100)}%</span>
+            </div>
+        `).join('');
+    }
+
+    chart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+            trigger: 'item',
+            backgroundColor: 'rgba(30,14,6,0.96)',
+            borderColor: 'rgba(212,175,55,0.6)',
+            borderWidth: 1,
+            padding: [12, 16],
+            extraCssText: 'border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,0.5);',
+            textStyle: {
+                color: '#F5E8B0',
+                fontSize: 13,
+                fontFamily: '"Noto Serif SC","SimSun",serif'
+            },
+            formatter: function(params) {
+                const depth = params.treePathInfo ? params.treePathInfo.length - 1 : 0;
+                const depthLabel = ['—', '大类', '类型', '代表'][Math.min(depth, 3)];
+                return `<div style="font-size:14px;font-weight:700;color:#F0D159;margin-bottom:5px;">${params.name}</div>`
+                     + `<div style="color:rgba(245,232,176,0.55);font-size:11px;margin-bottom:5px;">${depthLabel}</div>`
+                     + `<div style="color:#D4AF37;">数量：<b style="color:#F0D159;font-size:15px;">${params.value}</b> 处</div>`
+                     + `<div style="color:rgba(245,232,176,0.5);font-size:11px;margin-top:3px;">占比：${params.percent ? params.percent.toFixed(1) : '—'}%</div>`;
+            }
+        },
+        series: [{
+            type: 'sunburst',
+            data: sunData,
+            center: ['50%', '50%'],
+            radius: ['8%', '90%'],
+            sort: undefined,
+            emphasis: {
+                focus: 'ancestor',
+                itemStyle: {
+                    shadowBlur: 16,
+                    shadowColor: 'rgba(212,175,55,0.45)'
+                }
+            },
+            levels: [
+                {},
+                {
+                    // 第一圈：大类
+                    r0: '14%', r: '36%',
+                    label: {
+                        rotate: 'tangential',
+                        fontSize: 13,
+                        fontWeight: 900,
+                        fontFamily: '"Noto Serif SC","SimSun",serif',
+                        color: '#2a1206',
+                        textShadowBlur: 0,
+                        overflow: 'truncate',
+                        silent: false
+                    },
+                    itemStyle: { borderWidth: 2.5, borderColor: 'rgba(26,14,8,0.7)' }
+                },
+                {
+                    // 第二圈：类型
+                    r0: '38%', r: '63%',
+                    label: {
+                        fontSize: 11,
+                        fontWeight: 700,
+                        fontFamily: '"Noto Serif SC","SimSun",serif',
+                        color: '#FFF8DC',
+                        textShadowBlur: 3,
+                        textShadowColor: 'rgba(0,0,0,0.9)',
+                        overflow: 'truncate',
+                        minAngle: 12
+                    },
+                    itemStyle: { borderWidth: 2, borderColor: 'rgba(26,14,8,0.55)' }
+                },
+                {
+                    // 第三圈：代表建筑
+                    r0: '65%', r: '90%',
+                    label: {
+                        fontSize: 10,
+                        fontWeight: 600,
+                        fontFamily: '"Noto Serif SC","SimSun",serif',
+                        color: '#FFFACD',
+                        textShadowBlur: 4,
+                        textShadowColor: 'rgba(0,0,0,0.95)',
+                        overflow: 'truncate',
+                        minAngle: 10
+                    },
+                    itemStyle: { borderWidth: 1.5, borderColor: 'rgba(26,14,8,0.45)' }
+                }
+            ]
+        }]
+    });
+
+    // 圆心文字（中心空白区域展示提示）
+    chart.on('mouseover', function(params) {
+        chart.setOption({
+            graphic: [{
+                type: 'text',
+                left: 'center',
+                top: 'center',
+                style: {
+                    text: params.name,
+                    fill: '#F0D159',
+                    fontSize: params.treePathInfo && params.treePathInfo.length <= 2 ? 15 : 12,
+                    fontFamily: '"Noto Serif SC","SimSun",serif',
+                    fontWeight: 700,
+                    textAlign: 'center'
+                },
+                z: 100
+            }]
+        });
+    });
+    chart.on('mouseout', function() {
+        chart.setOption({ graphic: [{ type: 'text', style: { text: '' } }] });
+    });
+
+    window.addEventListener('resize', () => chart.resize());
+})();
+
+
+/* ============================================================
+   图5：礼制等级「光影金字塔」Canvas  v2 - 真正三角形 + 3D + 粒子 + 互动
+============================================================ */
+(function() {
+    const canvas = document.getElementById('pyramid-canvas');
+    if (!canvas) return;
+    const card = document.getElementById('pyramid-card');
+    const ctx  = canvas.getContext('2d');
+
+    /* ---------- Tooltip DOM ---------- */
+    const tip = document.createElement('div');
+    tip.className = 'pyramid-tooltip';
+    card.appendChild(tip);
+
+    /* ---------- 侧边信息面板 ---------- */
+    const panel = document.createElement('div');
+    panel.style.cssText = `
+        position:absolute; right:14px; top:50px; width:148px;
+        background:rgba(12,6,2,0.92); border:1px solid rgba(212,175,55,0.4);
+        border-radius:10px; padding:12px 13px; pointer-events:none;
+        z-index:22; font-size:0.72rem; color:#F5E8B0; line-height:1.7;
+        backdrop-filter:blur(8px);
+        box-shadow:0 6px 24px rgba(0,0,0,0.6),0 0 18px rgba(212,175,55,0.1);
+        transition:opacity 0.3s; opacity:0;
+    `;
+    card.appendChild(panel);
+
+    const DPR = window.devicePixelRatio || 1;
+    let W, H, T = 0, raf = null;
+    let mouse = { x: -999, y: -999 };
+    let hoveredTier = -1, clickedTier = -1;
+    let geomCache = null;
+
+    function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = r.width; H = r.height;
+        canvas.width  = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); geomCache = null; });
+
+    /* ---------- 等级数据 ---------- */
+    const TIERS = [
+        {
+            name:'重檐庑殿顶', sub:'天子专享 · 最高礼制', rank:1,
+            tags:['故宫太和殿','奉天殿','乾清宫'],
+            faceC:['#FFF8D6','#F5D060','#C8920A'],  // 正面 亮→暗
+            sideC:['#C8920A','#8B6200','#4A3200'],  // 侧面
+            glowRGB:'240,209,89',
+            info:'四坡五脊，双层飞檐，唯天子方可用'
+        },
+        {
+            name:'重檐歇山顶', sub:'王公庙宇 · 二等礼制', rank:2,
+            tags:['天安门','岳阳楼','文庙大成殿'],
+            faceC:['#FFD87A','#C8920A','#8B6200'],
+            sideC:['#8B6200','#5C4000','#2E2000'],
+            glowRGB:'205,133,63',
+            info:'九脊双层檐，气势恢宏，用于重要殿阁'
+        },
+        {
+            name:'单檐歇山·悬山', sub:'官署寺庙 · 三等礼制', rank:3,
+            tags:['地方官署','道观寺庙','书院大殿'],
+            faceC:['#C08040','#8B5020','#5C3010'],
+            sideC:['#5C3010','#3E1E08','#200E00'],
+            glowRGB:'160,98,42',
+            info:'单层檐，形制庄重，官式建筑常见形制'
+        },
+        {
+            name:'硬山顶 · 民居', sub:'平民百姓 · 基础形制', rank:4,
+            tags:['四合院','徽派民居','闽南土楼'],
+            faceC:['#8B5A2B','#5C3A1A','#2E1A08'],
+            sideC:['#2E1A08','#1A0A02','#0C0402'],
+            glowRGB:'120,80,40',
+            info:'两坡屋顶，山墙封闭，普通民居常见'
+        },
+    ];
+    const N = TIERS.length;
+
+    /* ---------- 粒子系统 ---------- */
+    const particles = Array.from({length:55}, () => ({
+        angle: Math.random() * Math.PI * 2,
+        r: 0.28 + Math.random() * 0.42,   // 离中心距离比例
+        speed: 0.003 + Math.random() * 0.006,
+        size:  0.6 + Math.random() * 1.6,
+        alpha: 0.15 + Math.random() * 0.45,
+        life:  Math.random(),
+        tier:  Math.floor(Math.random() * N)
+    }));
+
+    /* ---------- 几何计算 ---------- */
+    // 整体三角形顶点
+    function apex()   { return { x: W * 0.50, y: H * 0.055 }; }
+    function botLeft(){ return { x: W * 0.06, y: H * 0.888 }; }
+    function botRight(){ return { x: W * 0.94, y: H * 0.888 }; }
+
+    // 第 tier 层（0=顶）的梯形四角
+    // 沿三角形高度方向，tier 0 最高，N-1 最底
+    // 分割比例（从顶往下累积高度）
+    // 顶层窄而薄，底层宽而高 —— 高度非均分
+    const CUM_H = [0, 0.14, 0.30, 0.52, 1.0]; // 4层累积高度分隔点
+
+    function tierGeom(tier) {
+        const ap = apex(), bl = botLeft(), br = botRight();
+        // t0=本层上边占整体高度比例，t1=下边
+        const t0 = CUM_H[tier];
+        const t1 = CUM_H[tier + 1];
+        // 沿左斜边插值
+        const lx0 = ap.x + (bl.x - ap.x) * t0,  ly0 = ap.y + (bl.y - ap.y) * t0;
+        const lx1 = ap.x + (bl.x - ap.x) * t1,  ly1 = ap.y + (bl.y - ap.y) * t1;
+        const rx0 = ap.x + (br.x - ap.x) * t0,  ry0 = ap.y + (br.y - ap.y) * t0;
+        const rx1 = ap.x + (br.x - ap.x) * t1,  ry1 = ap.y + (br.y - ap.y) * t1;
+        return { lx0,ly0,rx0,ry0,lx1,ly1,rx1,ry1,
+            midX: (lx0+rx0+lx1+rx1)/4, midY: (ly0+ry0+ly1+ry1)/4 };
+    }
+
+    function ptInTier(mx, my, g) {
+        // 用叉积判断点在四边形内
+        function cross(ax,ay,bx,by,px,py){ return (bx-ax)*(py-ay)-(by-ay)*(px-ax); }
+        const pts = [[g.lx0,g.ly0],[g.rx0,g.ry0],[g.rx1,g.ry1],[g.lx1,g.ly1]];
+        for(let i=0;i<4;i++){
+            const [ax,ay]=pts[i], [bx,by]=pts[(i+1)%4];
+            if(cross(ax,ay,bx,by,mx,my)<0) return false;
+        }
+        return true;
+    }
+
+    /* ---------- 绘制函数 ---------- */
+    function drawFrame(t) {
+        ctx.clearRect(0, 0, W, H);
+
+        const ap = apex(), bl = botLeft(), br = botRight();
+
+        /* --- 背景辉光 --- */
+        const bgGrad = ctx.createRadialGradient(W*0.5, H*0.92, 10, W*0.5, H*0.5, H*0.72);
+        bgGrad.addColorStop(0, 'rgba(80,45,10,0.22)');
+        bgGrad.addColorStop(0.5,'rgba(40,20,5,0.12)');
+        bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bgGrad; ctx.fillRect(0,0,W,H);
+
+        /* --- 地面反光 --- */
+        const floorY = bl.y;
+        const floorG = ctx.createLinearGradient(0, floorY, 0, H);
+        floorG.addColorStop(0,'rgba(212,175,55,0.08)');
+        floorG.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle = floorG; ctx.fillRect(0, floorY, W, H - floorY);
+
+        /* --- 3D 侧面（左斜面）--- */
+        // 用极薄的菱形侧面模拟立体感
+        const depthW = W * 0.038; // 侧面宽度
+        ctx.save();
+        ctx.globalAlpha = 0.7;
+        const sideGrad = ctx.createLinearGradient(bl.x, 0, bl.x - depthW, 0);
+        sideGrad.addColorStop(0, 'rgba(30,15,4,0.85)');
+        sideGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.beginPath();
+        ctx.moveTo(ap.x, ap.y);
+        ctx.lineTo(ap.x - depthW * 0.2, ap.y + 4);
+        ctx.lineTo(bl.x - depthW, bl.y + 8);
+        ctx.lineTo(bl.x, bl.y);
+        ctx.closePath();
+        ctx.fillStyle = sideGrad; ctx.fill();
+        ctx.restore();
+
+        /* --- 各层梯形（从底到顶绘制） --- */
+        for (let tier = N - 1; tier >= 0; tier--) {
+            const g    = tierGeom(tier);
+            const td   = TIERS[tier];
+            const isHov = tier === hoveredTier;
+            const isClick = tier === clickedTier;
+            const pulse  = isHov ? (0.88 + 0.12 * Math.sin(t * 6)) : 1;
+
+            /* 正面填充 */
+            const faceG = ctx.createLinearGradient(W*0.5, g.ly0, W*0.5, g.ly1);
+            faceG.addColorStop(0,   td.faceC[0]);
+            faceG.addColorStop(0.45, td.faceC[1]);
+            faceG.addColorStop(1,   td.faceC[2]);
+
+            ctx.beginPath();
+            ctx.moveTo(g.lx0, g.ly0); ctx.lineTo(g.rx0, g.ry0);
+            ctx.lineTo(g.rx1, g.ry1); ctx.lineTo(g.lx1, g.ly1);
+            ctx.closePath();
+            ctx.fillStyle = faceG; ctx.fill();
+
+            /* 左侧阴影（模拟光来自右上） */
+            const shadG = ctx.createLinearGradient(g.lx1, 0, W*0.5, 0);
+            shadG.addColorStop(0,'rgba(0,0,0,0.52)');
+            shadG.addColorStop(0.5,'rgba(0,0,0,0.18)');
+            shadG.addColorStop(1,'rgba(0,0,0,0)');
+            ctx.beginPath();
+            ctx.moveTo(g.lx0,g.ly0); ctx.lineTo(W*0.5, g.ly0);
+            ctx.lineTo(W*0.5, g.ly1); ctx.lineTo(g.lx1,g.ly1);
+            ctx.closePath();
+            ctx.fillStyle = shadG; ctx.fill();
+
+            /* 右侧高光（模拟光来自右上） */
+            const hiG = ctx.createLinearGradient(g.rx1,0,W*0.72,0);
+            hiG.addColorStop(0,'rgba(255,255,220,0.0)');
+            hiG.addColorStop(1,`rgba(255,255,220,${0.10 * pulse})`);
+            ctx.beginPath();
+            ctx.moveTo(W*0.5,g.ly0); ctx.lineTo(g.rx0,g.ry0);
+            ctx.lineTo(g.rx1,g.ry1); ctx.lineTo(W*0.5,g.ly1);
+            ctx.closePath();
+            ctx.fillStyle = hiG; ctx.fill();
+
+            /* Hover/Click 光晕覆盖层 */
+            if (isHov || isClick) {
+                const glowA = (isClick ? 0.28 : 0.18) + 0.08 * Math.sin(t * 5);
+                const glowG2 = ctx.createRadialGradient(g.midX, g.midY, 4, g.midX, g.midY, W * 0.38);
+                glowG2.addColorStop(0, `rgba(${td.glowRGB},${glowA})`);
+                glowG2.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.beginPath();
+                ctx.moveTo(g.lx0,g.ly0); ctx.lineTo(g.rx0,g.ry0);
+                ctx.lineTo(g.rx1,g.ry1); ctx.lineTo(g.lx1,g.ly1);
+                ctx.closePath();
+                ctx.fillStyle = glowG2; ctx.fill();
+            }
+
+            /* 层级分割线（金色细线） */
+            if (tier < N - 1) {
+                ctx.beginPath();
+                ctx.moveTo(g.lx1, g.ly1); ctx.lineTo(g.rx1, g.ry1);
+                ctx.strokeStyle = isHov
+                    ? `rgba(${td.glowRGB},0.9)`
+                    : `rgba(212,175,55,0.35)`;
+                ctx.lineWidth = isHov ? 2.2 : 0.8;
+                if (isHov) { ctx.shadowBlur = 10; ctx.shadowColor = `rgba(${td.glowRGB},0.8)`; }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            /* 三角形外轮廓 */
+            ctx.beginPath();
+            ctx.moveTo(ap.x, ap.y); ctx.lineTo(bl.x, bl.y); ctx.lineTo(br.x, br.y);
+            ctx.closePath();
+            ctx.strokeStyle = 'rgba(212,175,55,0.25)';
+            ctx.lineWidth = 1.2; ctx.stroke();
+
+            /* 层级文字 */
+            const midY   = (g.ly0 + g.ly1) / 2;
+            const layerW = g.rx0 - g.lx0 + (g.rx1 - g.lx1);  // 平均宽
+            const avgW   = layerW / 2;
+            if (avgW > 55) {
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                const fAlpha = isHov ? 1 : 0.88;
+                const fSize  = Math.min(15, Math.max(9, avgW / 8.5));
+                ctx.font = `900 ${fSize}px "Noto Serif SC",serif`;
+                if (isHov) { ctx.shadowBlur = 14; ctx.shadowColor = `rgba(${td.glowRGB},1)`; }
+                ctx.fillStyle = tier === 0
+                    ? `rgba(255,248,200,${fAlpha})`
+                    : `rgba(255,240,180,${fAlpha})`;
+                ctx.fillText(td.name, W * 0.5, midY - (avgW > 80 ? 7 : 0));
+                ctx.shadowBlur = 0;
+                if (avgW > 80) {
+                    ctx.font = `${Math.min(10.5, fSize * 0.72)}px "Noto Serif SC",serif`;
+                    ctx.fillStyle = `rgba(245,224,160,${fAlpha * 0.6})`;
+                    ctx.fillText(td.sub, W * 0.5, midY + fSize * 0.85);
+                }
+            }
+        }
+
+        /* --- 顶点金色光芒 --- */
+        const apexPulse = 0.65 + 0.35 * Math.sin(t * 2.2);
+        const apexGlow  = ctx.createRadialGradient(ap.x, ap.y, 0, ap.x, ap.y, 38 + 12 * apexPulse);
+        apexGlow.addColorStop(0,   `rgba(255,248,180,${0.85 * apexPulse})`);
+        apexGlow.addColorStop(0.3, `rgba(240,200,60,${0.45 * apexPulse})`);
+        apexGlow.addColorStop(1,   'rgba(0,0,0,0)');
+        ctx.beginPath();
+        ctx.arc(ap.x, ap.y, 38 + 12 * apexPulse, 0, Math.PI * 2);
+        ctx.fillStyle = apexGlow; ctx.fill();
+
+        /* --- 顶部光芒射线（8条，慢旋转） --- */
+        ctx.save();
+        ctx.globalAlpha = 0.18 + 0.08 * Math.sin(t * 1.5);
+        for (let i = 0; i < 8; i++) {
+            const angle = t * 0.18 + i * Math.PI / 4;
+            const len = 55 + 20 * Math.sin(t * 1.8 + i);
+            ctx.beginPath();
+            ctx.moveTo(ap.x, ap.y);
+            ctx.lineTo(ap.x + Math.cos(angle) * len, ap.y + Math.sin(angle) * len);
+            ctx.strokeStyle = `rgba(255,240,150,0.6)`;
+            ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
+
+        /* --- Hover 光柱：从该层中线向顶点投射 --- */
+        if (hoveredTier >= 0) {
+            const g  = tierGeom(hoveredTier);
+            const td = TIERS[hoveredTier];
+            const beamAlpha = 0.22 + 0.10 * Math.sin(t * 5);
+            const beamW     = 16 + 8 * Math.sin(t * 3);
+            const cx = Math.max(g.lx1 + beamW, Math.min(g.rx1 - beamW, mouse.x));
+            const beamG = ctx.createLinearGradient(0, g.ly1, 0, ap.y);
+            beamG.addColorStop(0, `rgba(${td.glowRGB},${beamAlpha})`);
+            beamG.addColorStop(1, `rgba(${td.glowRGB},0)`);
+            ctx.beginPath();
+            ctx.moveTo(cx - beamW, g.ly1);
+            ctx.lineTo(cx + beamW, g.ly1);
+            ctx.lineTo(ap.x + 2,  ap.y);
+            ctx.lineTo(ap.x - 2,  ap.y);
+            ctx.closePath();
+            ctx.fillStyle = beamG; ctx.fill();
+            // 光源强化
+            const bGlow = ctx.createRadialGradient(ap.x, ap.y, 0, ap.x, ap.y, 45);
+            bGlow.addColorStop(0, `rgba(${td.glowRGB},${0.9 + 0.1 * Math.sin(t*5)})`);
+            bGlow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.beginPath(); ctx.arc(ap.x, ap.y, 45, 0, Math.PI*2);
+            ctx.fillStyle = bGlow; ctx.fill();
+            // 等级标牌
+            const bx = ap.x + 18, by = ap.y + 14;
+            ctx.fillStyle = 'rgba(10,5,2,0.88)';
+            ctx.strokeStyle = `rgba(${td.glowRGB},0.8)`;
+            ctx.lineWidth = 1;
+            roundRect(ctx, bx, by - 12, 72, 22, 5);
+            ctx.fill(); ctx.stroke();
+            ctx.font = 'bold 10.5px "Noto Serif SC",serif';
+            ctx.fillStyle = TIERS[hoveredTier].faceC[0];
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillText(`▲ 第${td.rank}等级`, bx + 5, by);
+        }
+
+        /* --- 粒子系统 --- */
+        const apc = apex();
+        particles.forEach(p => {
+            p.angle += p.speed;
+            p.life  += 0.008;
+            if (p.life > 1) { p.life = 0; p.r = 0.28 + Math.random() * 0.40; }
+            const td   = TIERS[p.tier];
+            const frac = CUM_H[p.tier] + (CUM_H[p.tier+1] - CUM_H[p.tier]) * p.life;
+            const lx   = apc.x + (botLeft().x  - apc.x) * frac;
+            const rx   = apc.x + (botRight().x - apc.x) * frac;
+            const py   = apc.y + (botLeft().y  - apc.y) * frac;
+            const midX = (lx + rx) / 2;
+            const halfW2 = (rx - lx) * 0.5 * p.r;
+            const px   = midX + Math.cos(p.angle) * halfW2;
+            const fade = Math.sin(p.life * Math.PI);
+            const isActiveLayer = (p.tier === hoveredTier || p.tier === clickedTier);
+            const pAlpha = p.alpha * fade * (isActiveLayer ? 2.2 : 1);
+            if (pAlpha < 0.02) return;
+            ctx.beginPath();
+            ctx.arc(px, py, p.size * (isActiveLayer ? 1.5 : 1), 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${td.glowRGB},${Math.min(1, pAlpha)})`;
+            if (isActiveLayer) { ctx.shadowBlur = 6; ctx.shadowColor = `rgba(${td.glowRGB},0.8)`; }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        });
+
+        /* --- 右侧等级图例 --- */
+        const legendX = W - 14;
+        ctx.strokeStyle = 'rgba(212,175,55,0.18)'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(legendX, apc.y); ctx.lineTo(legendX, bl.y); ctx.stroke();
+        for (let i = 0; i < N; i++) {
+            const g = tierGeom(i);
+            const my = (g.ly0 + g.ly1) / 2;
+            const isAct = i === hoveredTier || i === clickedTier;
+            ctx.beginPath();
+            ctx.moveTo(legendX - (isAct ? 10 : 5), my);
+            ctx.lineTo(legendX + (isAct ? 4 : 2), my);
+            ctx.strokeStyle = isAct ? `rgba(${TIERS[i].glowRGB},0.9)` : 'rgba(212,175,55,0.35)';
+            ctx.lineWidth = isAct ? 2 : 1; ctx.stroke();
+        }
+
+        T += 0.022;
+    }
+
+    /* ---------- 辅助 ---------- */
+    function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x+r,y); c.lineTo(x+w-r,y); c.arcTo(x+w,y,x+w,y+r,r);
+        c.lineTo(x+w,y+h-r); c.arcTo(x+w,y+h,x+w-r,y+h,r);
+        c.lineTo(x+r,y+h); c.arcTo(x,y+h,x,y+h-r,r);
+        c.lineTo(x,y+r); c.arcTo(x,y,x+r,y,r); c.closePath();
+    }
+
+    function updatePanel(tier) {
+        if (tier < 0) { panel.style.opacity = '0'; return; }
+        const td = TIERS[tier];
+        panel.style.opacity = '1';
+        panel.innerHTML = `
+            <div style="color:rgba(${td.glowRGB},1);font-weight:900;font-size:0.82rem;margin-bottom:5px;letter-spacing:0.05em;">
+                ▲ 第${td.rank}等级
+            </div>
+            <div style="color:#FFF4C2;font-weight:700;font-size:0.77rem;margin-bottom:4px;">${td.name}</div>
+            <div style="color:rgba(245,224,160,0.55);font-size:0.68rem;margin-bottom:8px;">${td.sub}</div>
+            <div style="color:rgba(245,224,160,0.7);font-size:0.69rem;line-height:1.6;margin-bottom:8px;">${td.info}</div>
+            <div style="border-top:1px solid rgba(212,175,55,0.2);padding-top:7px;">
+                ${td.tags.map(t=>`<span style="display:inline-block;margin:2px 2px 0 0;padding:1px 6px;border:1px solid rgba(${td.glowRGB},0.4);border-radius:100px;font-size:0.62rem;color:rgba(${td.glowRGB},0.85);">${t}</span>`).join('')}
+            </div>`;
+    }
+
+    function getHoveredTier() {
+        if (mouse.x < 0) return -1;
+        for (let i = 0; i < N; i++) {
+            if (ptInTier(mouse.x, mouse.y, tierGeom(i))) return i;
+        }
+        return -1;
+    }
+
+    /* ---------- 事件 ---------- */
+    canvas.addEventListener('mousemove', function(e) {
+        const r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+        hoveredTier = getHoveredTier();
+        updatePanel(clickedTier >= 0 ? clickedTier : hoveredTier);
+        canvas.style.cursor = hoveredTier >= 0 ? 'pointer' : 'default';
+    });
+    canvas.addEventListener('mouseleave', function() {
+        mouse.x = -999; mouse.y = -999; hoveredTier = -1;
+        updatePanel(clickedTier);
+        canvas.style.cursor = 'default';
+    });
+    canvas.addEventListener('click', function() {
+        if (hoveredTier >= 0) {
+            clickedTier = (clickedTier === hoveredTier) ? -1 : hoveredTier;
+            updatePanel(clickedTier >= 0 ? clickedTier : hoveredTier);
+        }
+    });
+
+    /* ---------- 入场动画 ---------- */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting && !raf) {
+                (function loop() {
+                    drawFrame(T);
+                    raf = requestAnimationFrame(loop);
+                })();
+                obs.disconnect();
+            }
+        });
+    }, { threshold: 0.18 });
+    obs.observe(canvas);
+})();
+
+/* ============================================================
+   图6：建筑「数据骨架」全息线框 Canvas  v2 — 赛博国风增强版
+============================================================ */
+(function() {
+    const canvas = document.getElementById('skeleton-canvas');
+    if (!canvas) return;
+    const card = document.getElementById('skeleton-card');
+    const ctx  = canvas.getContext('2d');
+
+    /* --- 右侧信息浮板 --- */
+    const skPanel = document.createElement('div');
+    skPanel.style.cssText = `
+        position:absolute; right:14px; top:50px; width:152px;
+        background:rgba(0,12,22,0.94); border:1px solid rgba(0,255,200,0.3);
+        border-radius:10px; padding:11px 12px; pointer-events:none;
+        z-index:22; font-size:0.71rem; color:#C8FFE8; line-height:1.7;
+        backdrop-filter:blur(8px);
+        box-shadow:0 6px 24px rgba(0,0,0,0.7),0 0 16px rgba(0,255,200,0.08);
+        transition:opacity 0.3s; opacity:0;
+        font-family:"Courier New",monospace;
+    `;
+    card.appendChild(skPanel);
+
+    const DPR = window.devicePixelRatio || 1;
+    let W, H, skT = 0, raf = null;
+    let mouse = { x: -1, y: -1 };
+    let hoveredComp = null, lockedComp = null;
+    let compsCache = null;
+
+    /* --- 扫描粒子流 --- */
+    const scanParticles = Array.from({length:30}, () => ({
+        x: Math.random(), y: Math.random() * 0.9 + 0.05,
+        vx: 0.0012 + Math.random() * 0.002,
+        alpha: Math.random() * 0.5 + 0.1,
+        size: 0.8 + Math.random() * 1.2
+    }));
+
+    function resize() {
+        const r = canvas.getBoundingClientRect();
+        W = r.width; H = r.height;
+        canvas.width  = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', () => { resize(); compsCache = null; });
+
+    /* ---- 构件定义 ---- */
+    function buildComponents() {
+        const cx   = 0.5;
+        const bays = 5, bayW = 0.135;
+        const left = cx - bays * bayW / 2;
+        const right = cx + bays * bayW / 2;
+
+        const BASE_Y  = 0.865;
+        const FLOOR_Y = 0.775;
+        const CAP_Y   = 0.445;
+        const BEAM_Y  = CAP_Y + 0.03;
+        const ROOF_BOT= 0.360;
+        const RIDGE_Y = 0.130;
+        const EAVE    = 0.095;
+        const innerL  = left + bayW;
+        const innerR  = right - bayW;
+
+        const comps = [];
+
+        // 台基
+        comps.push({
+            id:'base', name:'台基',
+            glowRGB:'212,175,55', glowColor:'rgba(212,175,55,',
+            hitX:cx, hitY:(BASE_Y+FLOOR_Y)/2, hitR:24,
+            data:'夯土台基\n高度 0.9m · 礼制等级体现', tags:['须弥座','阶条石','散水'],
+            segments:[
+                [left-0.05,BASE_Y, right+0.05,BASE_Y],
+                [left-0.03,FLOOR_Y,right+0.03,FLOOR_Y],
+                [left-0.05,BASE_Y, left-0.03,FLOOR_Y],
+                [right+0.05,BASE_Y,right+0.03,FLOOR_Y],
+                [left+bayW,FLOOR_Y,left+bayW-0.025,BASE_Y],
+                [right-bayW,FLOOR_Y,right-bayW+0.025,BASE_Y],
+                [cx-0.06,BASE_Y+0.005,cx+0.06,BASE_Y+0.005],
+                [cx-0.06,BASE_Y+0.016,cx+0.06,BASE_Y+0.016],
+            ]
+        });
+
+        // 柱架
+        const colSegs = [];
+        for(let i=0;i<=bays;i++){
+            const x=left+i*bayW;
+            colSegs.push([x,FLOOR_Y,x,CAP_Y]);
+            colSegs.push([x-0.008,FLOOR_Y,x+0.008,FLOOR_Y]);
+        }
+        colSegs.push([innerL,FLOOR_Y,innerL,CAP_Y]);
+        colSegs.push([innerR,FLOOR_Y,innerR,CAP_Y]);
+        comps.push({
+            id:'columns', name:'柱架',
+            glowRGB:'0,255,200', glowColor:'rgba(0,255,200,',
+            hitX:left+bayW*1.5, hitY:(FLOOR_Y+CAP_Y)/2, hitR:28,
+            data:'圆形木柱 Φ 380mm\n侧脚1/100·生起曲线', tags:['檐柱','金柱','减柱造'],
+            segments:colSegs
+        });
+
+        // 额枋
+        comps.push({
+            id:'beam', name:'额枋',
+            glowRGB:'255,110,199', glowColor:'rgba(255,110,199,',
+            hitX:cx, hitY:BEAM_Y+0.015, hitR:20,
+            data:'大额枋 280×400mm\n通长贯穿，连结柱头', tags:['大额枋','平板枋','由额垫板'],
+            segments:[
+                [left,BEAM_Y,right,BEAM_Y],
+                [left,BEAM_Y+0.02,right,BEAM_Y+0.02],
+                [left,BEAM_Y+0.038,right,BEAM_Y+0.038],
+                [innerL,BEAM_Y,innerR,BEAM_Y],
+            ]
+        });
+
+        // 斗拱
+        const dougong=[];
+        for(let i=0;i<=bays;i++){
+            const x=left+i*bayW, y=CAP_Y;
+            dougong.push([x-0.028,y+0.016,x+0.028,y+0.016]);
+            dougong.push([x-0.028,y+0.016,x,y-0.004]);
+            dougong.push([x+0.028,y+0.016,x,y-0.004]);
+            dougong.push([x-0.016,y+0.008,x+0.016,y+0.008]);
+            dougong.push([x-0.008,y+0.004,x+0.008,y+0.004]);
+        }
+        comps.push({
+            id:'dougong', name:'斗拱',
+            glowRGB:'255,165,0', glowColor:'rgba(255,165,0,',
+            hitX:left+bayW*2, hitY:CAP_Y+0.01, hitR:24,
+            data:'七铺作出跳 · 28朵\n中国木构精华', tags:['栌斗','华拱','昂','耍头'],
+            segments:dougong
+        });
+
+        // 屋顶
+        const roofSegs=[
+            [cx-0.14,RIDGE_Y,cx+0.14,RIDGE_Y],
+            [cx-0.14,RIDGE_Y,left-EAVE,ROOF_BOT],
+            [cx+0.14,RIDGE_Y,right+EAVE,ROOF_BOT],
+            [left-EAVE,ROOF_BOT,right+EAVE,ROOF_BOT],
+            [left-EAVE,ROOF_BOT,left-EAVE-0.016,ROOF_BOT-0.032],
+            [right+EAVE,ROOF_BOT,right+EAVE+0.016,ROOF_BOT-0.032],
+            [cx,RIDGE_Y-0.04,cx,RIDGE_Y],
+            [cx-0.04,RIDGE_Y+0.003,cx+0.04,RIDGE_Y+0.003],
+        ];
+        for(let k=0;k<=bays*2+1;k++){
+            const frac=k/(bays*2+1);
+            const bx=(left-EAVE)+frac*(right-left+EAVE*2);
+            const tx=cx-0.14+frac*0.28;
+            roofSegs.push([bx,ROOF_BOT,tx,RIDGE_Y]);
+        }
+        comps.push({
+            id:'roof', name:'屋顶',
+            glowRGB:'0,210,255', glowColor:'rgba(0,210,255,',
+            hitX:cx, hitY:RIDGE_Y+0.09, hitR:28,
+            data:'庑殿顶·四坡五脊\n正脊43m·出檐深远', tags:['正脊','垂脊','飞椽','鸱吻'],
+            segments:roofSegs
+        });
+
+        // 门窗格扇
+        const wall=[];
+        for(let i=0;i<bays;i++){
+            const x0=left+i*bayW, x1=left+(i+1)*bayW;
+            const mx=(x0+x1)/2;
+            wall.push([x0+0.012,FLOOR_Y,x0+0.012,BEAM_Y+0.04]);
+            wall.push([x1-0.012,FLOOR_Y,x1-0.012,BEAM_Y+0.04]);
+            wall.push([x0+0.012,FLOOR_Y+0.065,x1-0.012,FLOOR_Y+0.065]);
+            wall.push([x0+0.012,FLOOR_Y+0.145,x1-0.012,FLOOR_Y+0.145]);
+            wall.push([mx,FLOOR_Y+0.065,mx,FLOOR_Y+0.145]);
+            wall.push([x0+0.012+(x1-x0-0.024)*0.33,FLOOR_Y+0.065,x0+0.012+(x1-x0-0.024)*0.33,FLOOR_Y+0.145]);
+            wall.push([x0+0.012+(x1-x0-0.024)*0.66,FLOOR_Y+0.065,x0+0.012+(x1-x0-0.024)*0.66,FLOOR_Y+0.145]);
+        }
+        comps.push({
+            id:'wall', name:'门窗格扇',
+            glowRGB:'160,255,128', glowColor:'rgba(160,255,128,',
+            hitX:cx, hitY:FLOOR_Y+0.10, hitR:20,
+            data:'槅扇门6扇\n万字棂格·菱花图案', tags:['槅扇','槛墙','支摘窗'],
+            segments:wall
+        });
+
+        return comps;
+    }
+
+    /* ---- 命中检测 ---- */
+    function getHovered(comps) {
+        if (mouse.x < 0) return null;
+        let best = null, bd = 9999;
+        comps.forEach(c => {
+            const dx = mouse.x - c.hitX * W;
+            const dy = mouse.y - c.hitY * H;
+            const d  = Math.sqrt(dx*dx + dy*dy);
+            if (d < c.hitR * 2.8 && d < bd) { best = c; bd = d; }
+        });
+        return best;
+    }
+
+    /* ---- 主绘制 ---- */
+    function drawSkeleton(comps, t) {
+        ctx.clearRect(0, 0, W, H);
+
+        /* 背景 */
+        ctx.fillStyle = 'rgba(0,8,16,0.65)'; ctx.fillRect(0,0,W,H);
+
+        /* 网格 */
+        ctx.lineWidth = 0.5;
+        for(let x=0; x<W; x+=28){
+            ctx.strokeStyle = x % 112 === 0 ? 'rgba(0,255,200,0.07)' : 'rgba(0,255,200,0.032)';
+            ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+        }
+        for(let y=0; y<H; y+=28){
+            ctx.strokeStyle = y % 112 === 0 ? 'rgba(0,255,200,0.07)' : 'rgba(0,255,200,0.032)';
+            ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+        }
+
+        /* 水平扫描线 */
+        const scanY = (t * 60) % H;
+        const scanG = ctx.createLinearGradient(0, scanY - 30, 0, scanY + 4);
+        scanG.addColorStop(0,'rgba(0,255,200,0)');
+        scanG.addColorStop(0.7,'rgba(0,255,200,0.06)');
+        scanG.addColorStop(1,'rgba(0,255,200,0.12)');
+        ctx.fillStyle = scanG; ctx.fillRect(0, scanY-30, W, 34);
+
+        /* 流动粒子 */
+        scanParticles.forEach(p => {
+            p.x += p.vx;
+            if (p.x > 1.05) { p.x = -0.05; p.y = Math.random() * 0.85 + 0.08; }
+            ctx.beginPath();
+            ctx.arc(p.x*W, p.y*H, p.size, 0, Math.PI*2);
+            ctx.fillStyle = `rgba(0,255,200,${p.alpha * 0.6})`;
+            ctx.fill();
+        });
+
+        const activeComp = lockedComp || hoveredComp;
+
+        /* 绘各构件 */
+        comps.forEach(c => {
+            const isAct = activeComp && activeComp.id === c.id;
+            const pulse = isAct ? (0.75 + 0.25 * Math.sin(t * 7 + c.id.charCodeAt(0))) : 1;
+            const lw    = isAct ? 2.4 : 0.9;
+            const alpha = isAct ? 0.92 * pulse : 0.32;
+
+            ctx.save();
+            ctx.lineWidth = lw;
+            ctx.strokeStyle = `rgba(${c.glowRGB},${alpha})`;
+            if (isAct) { ctx.shadowBlur = 12 + 6 * Math.sin(t*6); ctx.shadowColor = `rgba(${c.glowRGB},0.9)`; }
+
+            c.segments.forEach(([x0,y0,x1,y1]) => {
+                ctx.beginPath();
+                ctx.moveTo(x0*W, y0*H); ctx.lineTo(x1*W, y1*H); ctx.stroke();
+            });
+            ctx.restore();
+
+            /* 节点闪烁 */
+            if (isAct) {
+                const seen = new Set();
+                c.segments.forEach(([x0,y0,x1,y1]) => {
+                    [[x0,y0],[x1,y1]].forEach(([nx,ny]) => {
+                        const key = `${(nx*1e4).toFixed(0)}_${(ny*1e4).toFixed(0)}`;
+                        if (seen.has(key)) return; seen.add(key);
+                        const nr = 2.5 + 1.5 * Math.sin(t * 6 + nx * 20);
+                        ctx.beginPath(); ctx.arc(nx*W, ny*H, nr, 0, Math.PI*2);
+                        ctx.fillStyle = `rgba(${c.glowRGB},${0.75 + 0.25*Math.sin(t*6)})`;
+                        ctx.shadowBlur = 8; ctx.shadowColor = `rgba(${c.glowRGB},1)`;
+                        ctx.fill(); ctx.shadowBlur = 0;
+                    });
+                });
+
+                /* 构件中心脉冲波纹 */
+                const hx = c.hitX * W, hy = c.hitY * H;
+                const ringR = 22 + (t * 28) % 38;
+                const ringA = Math.max(0, 0.45 - (ringR - 22) / 38 * 0.45);
+                ctx.beginPath(); ctx.arc(hx, hy, ringR, 0, Math.PI*2);
+                ctx.strokeStyle = `rgba(${c.glowRGB},${ringA})`;
+                ctx.lineWidth = 1.2; ctx.stroke();
+                const ring2R = 22 + ((t * 28 + 19) % 38);
+                const ring2A = Math.max(0, 0.3 - (ring2R - 22) / 38 * 0.3);
+                ctx.beginPath(); ctx.arc(hx, hy, ring2R, 0, Math.PI*2);
+                ctx.strokeStyle = `rgba(${c.glowRGB},${ring2A})`; ctx.stroke();
+            }
+        });
+
+        /* 顶部标题 */
+        ctx.font = '9px "Courier New",monospace';
+        ctx.fillStyle = 'rgba(0,255,200,0.28)';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText('— DIGITAL ARCHITECTURE SKELETON —', W*0.5, H*0.038);
+
+        /* 锁定指示 */
+        if (lockedComp) {
+            ctx.font = 'bold 8.5px "Courier New",monospace';
+            ctx.fillStyle = `rgba(${lockedComp.glowRGB},0.55)`;
+            ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+            ctx.fillText('[ LOCKED ]', W - 8, 8);
+        }
+
+        /* 底部图例 */
+        ctx.textBaseline = 'middle';
+        ctx.font = '9px "Noto Serif SC",serif';
+        const lY = H * 0.962;
+        const sx = W * 0.055, step = (W * 0.89) / comps.length;
+        comps.forEach((c, i) => {
+            const isAct = activeComp && activeComp.id === c.id;
+            const lx = sx + i * step;
+            const alpha = isAct ? 1 : 0.4;
+            ctx.fillStyle = `rgba(${c.glowRGB},${alpha})`;
+            ctx.fillRect(lx, lY-3, 9, 6);
+            ctx.fillStyle = isAct ? 'rgba(255,255,255,0.92)' : 'rgba(245,232,176,0.38)';
+            ctx.fillText(c.name, lx+13, lY);
+        });
+
+        skT += 0.022;
+    }
+
+    /* ---- 浮动面板 ---- */
+    function updateSkPanel(comp) {
+        if (!comp) { skPanel.style.opacity = '0'; return; }
+        skPanel.style.opacity = '1';
+        skPanel.style.borderColor = `rgba(${comp.glowRGB},0.5)`;
+        skPanel.style.boxShadow = `0 6px 24px rgba(0,0,0,0.7),0 0 18px rgba(${comp.glowRGB},0.12)`;
+        const locked = lockedComp && lockedComp.id === comp.id;
+        skPanel.innerHTML = `
+            <div style="color:rgba(${comp.glowRGB},1);font-weight:900;font-size:0.76rem;margin-bottom:5px;letter-spacing:0.05em;">
+                ${locked ? '🔒 ' : ''}${comp.name}
+            </div>
+            <div style="color:rgba(${comp.glowRGB},0.55);font-size:0.63rem;margin-bottom:7px;white-space:pre-line;">${comp.data}</div>
+            <div style="border-top:1px solid rgba(${comp.glowRGB},0.2);padding-top:6px;">
+                ${comp.tags.map(t=>`<span style="display:inline-block;margin:2px 2px 0 0;padding:1px 6px;border:1px solid rgba(${comp.glowRGB},0.35);border-radius:100px;font-size:0.6rem;color:rgba(${comp.glowRGB},0.8);">${t}</span>`).join('')}
+            </div>
+            ${locked ? `<div style="color:rgba(${comp.glowRGB},0.35);font-size:0.6rem;margin-top:7px;">点击解锁</div>` : `<div style="color:rgba(${comp.glowRGB},0.3);font-size:0.6rem;margin-top:7px;">点击锁定</div>`}
+        `;
+    }
+
+    /* ---- 事件 ---- */
+    canvas.addEventListener('mousemove', function(e) {
+        const r = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - r.left;
+        mouse.y = e.clientY - r.top;
+        if (!compsCache) return;
+        hoveredComp = getHovered(compsCache);
+        updateSkPanel(lockedComp || hoveredComp);
+        canvas.style.cursor = hoveredComp ? 'pointer' : 'default';
+    });
+    canvas.addEventListener('mouseleave', function() {
+        mouse.x = -1; mouse.y = -1; hoveredComp = null;
+        updateSkPanel(lockedComp);
+        canvas.style.cursor = 'default';
+    });
+    canvas.addEventListener('click', function() {
+        if (!compsCache) return;
+        const h = getHovered(compsCache);
+        if (h) {
+            lockedComp = (lockedComp && lockedComp.id === h.id) ? null : h;
+            updateSkPanel(lockedComp || hoveredComp);
+        }
+    });
+
+    /* ---- 启动 ---- */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting && !raf) {
+                compsCache = buildComponents();
+                (function loop() {
+                    drawSkeleton(compsCache, skT);
+                    raf = requestAnimationFrame(loop);
+                })();
+                obs.disconnect();
+            }
+        });
+    }, { threshold: 0.2 });
+    obs.observe(canvas);
+})();
+
+
+(function() {
+    const canvas = document.getElementById('spectrum-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const MOTIFS = ['龙纹', '雀替', '雕花', '彩绘'];
+    const MOTIF_COLORS = [
+        { base: '#F0D159', glow: 'rgba(240,209,89,' },
+        { base: '#FF8C42', glow: 'rgba(255,140,66,' },
+        { base: '#5DC8D4', glow: 'rgba(93,200,212,' },
+        { base: '#C87BC8', glow: 'rgba(200,123,200,' },
+    ];
+    const BANDS = 32;
+    const HISTORY_ROWS = 36;
+
+    // 各朝代频谱数据生成种子
+    const dynastySeed = {
+        tang:  { peak: 4,  spread: 4,  scale: [0.82, 0.55, 0.45, 0.38], label: '唐代 · 低频主导 · 简洁舒展 · 线条开阔' },
+        song:  { peak: 9,  spread: 7,  scale: [0.75, 0.68, 0.72, 0.60], label: '宋代 · 中频饱满 · 精致婉约 · 曲线优美' },
+        ming:  { peak: 14, spread: 10, scale: [0.72, 0.65, 0.68, 0.60], label: '明代 · 全频均衡 · 规整庄重 · 轴线对称' },
+        qing:  { peak: 22, spread: 14, scale: [0.92, 0.88, 0.90, 0.95], label: '清代 · 高频密集 · 色彩丰富 · 装饰极繁' },
+    };
+
+    // 历史帧（瀑布流）
+    const history = {};
+    ['tang','song','ming','qing'].forEach(d => {
+        history[d] = MOTIFS.map(() => []);
+    });
+
+    let currentDynasty = 'tang';
+    let specAnimId = null;
+    let frame = 0;
+
+    function getDPR() { return Math.min(window.devicePixelRatio || 1, 2); }
+    function resizeSpec() {
+        const dpr = getDPR();
+        const rect = canvas.getBoundingClientRect();
+        canvas.width  = rect.width  * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function makeFreqBand(seed, mi, bi) {
+        const { peak, spread, scale } = seed;
+        const dist = Math.abs(bi - peak);
+        const base = Math.exp(-dist * dist / (2 * spread * spread)) * scale[mi];
+        const tail = Math.exp(-bi / (spread * 2)) * scale[mi] * 0.3;
+        return Math.max(0, Math.min(1, base + tail));
+    }
+
+    function getCurrentBars(dynasty) {
+        const seed = dynastySeed[dynasty];
+        return MOTIFS.map((_, mi) =>
+            Array.from({length: BANDS}, (__, bi) => {
+                const base = makeFreqBand(seed, mi, bi);
+                const jitter = (Math.random() - 0.5) * 0.18;
+                const wave = Math.sin(frame * 0.1 + mi * 1.5 + bi * 0.3) * 0.08 * base;
+                return Math.max(0, Math.min(1, base + jitter + wave));
+            })
+        );
+    }
+
+    function drawSpectrum() {
+        const dynasty = currentDynasty;
+        const seed = dynastySeed[dynasty];
+        const rect = canvas.getBoundingClientRect();
+        const W = rect.width, H = rect.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // 背景
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#080402');
+        bgGrad.addColorStop(1, '#0d0604');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        const LABEL_H = 30, BOTTOM_H = 30;
+        const chartH = H - LABEL_H - BOTTOM_H;
+        const BAR_H = chartH * 0.52;
+        const FALL_H = chartH - BAR_H - 4;
+
+        const frameData = getCurrentBars(dynasty);
+        frameData.forEach((bars, mi) => {
+            history[dynasty][mi].unshift([...bars]);
+            if (history[dynasty][mi].length > HISTORY_ROWS) history[dynasty][mi].pop();
+        });
+
+        const mc_len = MOTIFS.length;
+        const colW = W / mc_len;
+
+        MOTIFS.forEach((name, mi) => {
+            const mc = MOTIF_COLORS[mi];
+            const x0 = mi * colW + 1.5;
+            const cw = colW - 3;
+            const bars = frameData[mi];
+            const barW = cw / BANDS;
+
+            // 列背景渐变（微弱发光感）
+            const colBg = ctx.createLinearGradient(x0, LABEL_H, x0 + cw, LABEL_H);
+            colBg.addColorStop(0,   mc.glow + '0.03)');
+            colBg.addColorStop(0.5, mc.glow + '0.06)');
+            colBg.addColorStop(1,   mc.glow + '0.03)');
+            ctx.fillStyle = colBg;
+            ctx.fillRect(x0, LABEL_H, cw, chartH);
+
+            // 标签背景
+            ctx.fillStyle = 'rgba(0,0,0,0.7)';
+            ctx.fillRect(x0, 0, cw, LABEL_H);
+            // 标签文字
+            ctx.fillStyle = mc.base;
+            ctx.font = 'bold 12px "Noto Serif SC",serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = mc.base;
+            ctx.shadowBlur = 8;
+            ctx.fillText(name, x0 + cw/2, LABEL_H/2);
+            ctx.shadowBlur = 0;
+
+            // 实时频谱条
+            bars.forEach((v, bi) => {
+                const bx = x0 + bi * barW;
+                const bh = v * BAR_H;
+                const by = LABEL_H + BAR_H - bh;
+                if (bh < 1) return;
+
+                const grad = ctx.createLinearGradient(bx, by, bx, by + bh);
+                grad.addColorStop(0, mc.base);
+                grad.addColorStop(0.6, mc.glow + '0.7)');
+                grad.addColorStop(1, mc.glow + '0.15)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(bx + 0.3, by, Math.max(1, barW - 1), bh);
+
+                // 顶部白色峰值线
+                if (bh > 6) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+                    ctx.fillRect(bx + 0.3, by, barW - 1, 1.5);
+                }
+            });
+
+            // 瀑布流（热力色）
+            const fallTop = LABEL_H + BAR_H + 4;
+            const rowH = FALL_H / HISTORY_ROWS;
+            const hist = history[dynasty][mi];
+            hist.forEach((row, ri) => {
+                const age = ri / (HISTORY_ROWS - 1);
+                row.forEach((v, bi) => {
+                    if (v < 0.03) return;
+                    const bx = x0 + bi * barW;
+                    const ry = fallTop + ri * rowH;
+                    const alpha = v * Math.pow(1 - age, 1.4) * 0.9;
+                    if (alpha < 0.015) return;
+                    // 热力色映射：高亮白金→金→橙红→暗红
+                    const t = v;
+                    const r = Math.round(255 * Math.min(1, t * 2));
+                    const g = Math.round(200 * Math.min(1, t * 1.4) * (1 - age * 0.6));
+                    const b = Math.round(30 * t * (1 - age));
+                    ctx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+                    ctx.fillRect(bx, ry, Math.max(1, barW - 0.3), Math.max(0.8, rowH));
+                });
+            });
+
+            // 列分隔线
+            if (mi < mc_len - 1) {
+                ctx.strokeStyle = 'rgba(212,175,55,0.15)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(x0 + cw + 1.5, LABEL_H);
+                ctx.lineTo(x0 + cw + 1.5, H - BOTTOM_H);
+                ctx.stroke();
+            }
+        });
+
+        // 分隔虚线（实时/瀑布之间）
+        const sepY = LABEL_H + BAR_H + 2;
+        ctx.strokeStyle = 'rgba(212,175,55,0.2)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 5]);
+        ctx.beginPath(); ctx.moveTo(0, sepY); ctx.lineTo(W, sepY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 底部说明
+        ctx.fillStyle = 'rgba(0,0,0,0.75)';
+        ctx.fillRect(0, H - BOTTOM_H, W, BOTTOM_H);
+        ctx.fillStyle = 'rgba(240,209,89,0.8)';
+        ctx.font = '10.5px "Noto Serif SC",serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(seed.label, W/2, H - BOTTOM_H/2);
+
+        frame++;
+    }
+
+    // Tab 切换
+    document.querySelectorAll('.sp-tab').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.sp-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentDynasty = this.dataset.d;
+            ['tang','song','ming','qing'].forEach(d => {
+                history[d] = MOTIFS.map(() => []);
+            });
+            frame = 0;
+        });
+    });
+
+    resizeSpec();
+    window.addEventListener('resize', resizeSpec);
+
+    const specObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting && !specAnimId) {
+                (function loop() {
+                    drawSpectrum();
+                    specAnimId = requestAnimationFrame(loop);
+                })();
+                specObs.disconnect();
+            }
+        });
+    }, { threshold: 0.2 });
+    specObs.observe(canvas);
+})();
+
+/* ============================================================
+   图10：建筑结构「等高线拓扑图」Canvas
+============================================================ */
+(function() {
+    const canvas = document.getElementById('topo-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    const dynastyParams = {
+        tang: { label:'唐代', roofPitch:0.30, bays:3, depth:2, podium:0.18, complexity:0.15, color:'#D4AF37', desc:'开阔稀疏 · 大屋顶 · 舒展大气' },
+        song: { label:'宋代', roofPitch:0.42, bays:4, depth:3, podium:0.24, complexity:0.38, color:'#CD853F', desc:'精致均衡 · 曲线优美 · 斗拱繁复' },
+        ming: { label:'明代', roofPitch:0.50, bays:5, depth:4, podium:0.32, complexity:0.56, color:'#A07820', desc:'规整庄重 · 轴线对称 · 层次分明' },
+        qing: { label:'清代', roofPitch:0.62, bays:7, depth:5, podium:0.44, complexity:0.88, color:'#8B4513', desc:'密集繁复 · 装饰极丰 · 华美辉煌' },
+    };
+
+    let currentDynasty = 'tang';
+    let topoAnimId = null;
+    let topoT = 0;
+
+    function getDPR() { return Math.min(window.devicePixelRatio || 1, 2); }
+    function resizeTopo() {
+        const dpr = getDPR();
+        const rect = canvas.getBoundingClientRect();
+        canvas.width  = rect.width  * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    const COLS = 90, ROWS = 65;
+    let fieldCache = null, cacheKey = '';
+
+    function buildField(params, t) {
+        const key = params.label + '|' + t.toFixed(1);
+        if (key === cacheKey && fieldCache) return fieldCache;
+        const { roofPitch, bays, depth, podium, complexity } = params;
+        const f = [];
+        for (let r = 0; r < ROWS; r++) {
+            f[r] = new Float32Array(COLS);
+            for (let c = 0; c < COLS; c++) {
+                const nx = (c/(COLS-1))*2-1, ny = (r/(ROWS-1))*2-1;
+                // 屋顶：双坡形（沿脊线对称）
+                const roofH = Math.max(0, (1 - Math.abs(nx)/roofPitch) * Math.pow(1-Math.abs(ny)*0.7, 1.5));
+                // 台基：周边渐降
+                const platH = Math.max(0, podium - (Math.abs(nx)+Math.abs(ny))*0.15) * 0.35;
+                // 开间网格纹
+                const bayRipple = Math.pow(Math.abs(Math.cos(nx * bays * Math.PI * 0.6)), 3) * 0.12 * complexity;
+                // 进深纹
+                const depthRipple = Math.pow(Math.abs(Math.cos(ny * depth * Math.PI * 0.6)), 3) * 0.10 * complexity;
+                // 装饰复杂度波动
+                const n1 = Math.sin(nx*9.7+t*0.4)*Math.cos(ny*6.3-t*0.25)*complexity*0.10;
+                const n2 = Math.cos(nx*5.2-t*0.3)*Math.sin(ny*13.1+t*0.5)*complexity*0.07;
+                f[r][c] = Math.max(0, Math.min(1, roofH*0.72 + platH*0.14 + bayRipple + depthRipple + n1 + n2));
+            }
+        }
+        fieldCache = f; cacheKey = key;
+        return f;
+    }
+
+    function drawTopoChart() {
+        const params = dynastyParams[currentDynasty];
+        const rect = canvas.getBoundingClientRect();
+        const W = rect.width, H = rect.height;
+        const BOTTOM_H = 36, TOP_H = 0;
+        const chartH = H - BOTTOM_H - TOP_H;
+        ctx.clearRect(0, 0, W, H);
+
+        // 背景
+        ctx.fillStyle = '#060302';
+        ctx.fillRect(0, 0, W, H);
+
+        const field = buildField(params, topoT);
+        const hr = parseInt(params.color.slice(1,3),16);
+        const hg = parseInt(params.color.slice(3,5),16);
+        const hb = parseInt(params.color.slice(5,7),16);
+        const cw = W / COLS, rh = chartH / ROWS;
+
+        // 热力底色
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const v = field[r][c];
+                if (v < 0.02) continue;
+                const light = Math.pow(v, 0.7);
+                const rr = Math.min(255, Math.round(hr*(0.25 + light*0.75) + v*40));
+                const rg = Math.min(255, Math.round(hg*(0.25 + light*0.75)));
+                const rb = Math.min(255, Math.round(hb*(0.25 + light*0.75)));
+                ctx.fillStyle = `rgba(${rr},${rg},${rb},${(v*0.42).toFixed(2)})`;
+                ctx.fillRect(c*cw, TOP_H+r*rh, cw+0.5, rh+0.5);
+            }
+        }
+
+        // 等高线
+        const levelCount = Math.round(7 + params.complexity * 18);
+        const levels = Array.from({length:levelCount}, (_,i) => (i+1)/(levelCount+1));
+        const hr2 = parseInt(params.color.slice(1,3),16);
+        const hg2 = parseInt(params.color.slice(3,5),16);
+        const hb2 = parseInt(params.color.slice(5,7),16);
+
+        levels.forEach((lv, li) => {
+            const isMajor = li % 3 === 0;
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(${hr2},${hg2},${hb2},${isMajor ? 0.75 : 0.28})`;
+            ctx.lineWidth = isMajor ? 1.4 : 0.65;
+            for (let r = 0; r < ROWS-1; r++) {
+                for (let c = 0; c < COLS-1; c++) {
+                    const v00=field[r][c], v10=field[r][c+1], v01=field[r+1][c], v11=field[r+1][c+1];
+                    const pts = [];
+                    function edge(a,b,ax,ay,bx,by){if((a<lv)!==(b<lv)){const t=(lv-a)/(b-a);pts.push([(ax+(bx-ax)*t)*cw,(ay+(by-ay)*t)*rh+TOP_H]);}}
+                    edge(v00,v10,c,r,c+1,r); edge(v10,v11,c+1,r,c+1,r+1);
+                    edge(v01,v11,c,r+1,c+1,r+1); edge(v00,v01,c,r,c,r+1);
+                    if (pts.length >= 2){ ctx.moveTo(pts[0][0],pts[0][1]); ctx.lineTo(pts[1][0],pts[1][1]); }
+                }
+            }
+            ctx.stroke();
+        });
+
+        // 开间竖线
+        ctx.strokeStyle = `rgba(${hr2},${hg2},${hb2},0.12)`;
+        ctx.lineWidth = 0.8; ctx.setLineDash([2,5]);
+        for (let b=1; b<params.bays; b++) {
+            const x=(b/params.bays)*W;
+            ctx.beginPath(); ctx.moveTo(x,TOP_H); ctx.lineTo(x,TOP_H+chartH); ctx.stroke();
+        }
+        // 进深横线
+        for (let d=1; d<params.depth; d++) {
+            const y=TOP_H+(d/params.depth)*chartH;
+            ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // 台基阴影渐变（底部区域提亮）
+        const podGrad = ctx.createLinearGradient(0,TOP_H+chartH*(1-params.podium*0.6),0,TOP_H+chartH);
+        podGrad.addColorStop(0,'transparent');
+        podGrad.addColorStop(1,`rgba(${hr2},${hg2},${hb2},0.18)`);
+        ctx.fillStyle = podGrad;
+        ctx.fillRect(0,TOP_H,W,chartH);
+
+        // 角落标注
+        const tags = [`开间${params.bays}间`, `进深${params.depth}架`, `台基${Math.round(params.podium*100)}%`];
+        const tagX = [W*0.04, W*0.40, W*0.73];
+        ctx.textBaseline='top'; ctx.font='9.5px "Noto Serif SC",serif';
+        tags.forEach((t,i) => {
+            const tw = ctx.measureText(t).width;
+            ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(tagX[i]-3,TOP_H+4,tw+6,16);
+            ctx.fillStyle=params.color; ctx.fillText(t,tagX[i],TOP_H+6);
+        });
+
+        // 底部
+        ctx.fillStyle='rgba(0,0,0,0.8)';
+        ctx.fillRect(0,H-BOTTOM_H,W,BOTTOM_H);
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.font='bold 12px "Noto Serif SC",serif';
+        ctx.fillStyle=params.color;
+        ctx.fillText(params.label, W*0.1, H-BOTTOM_H/2);
+        ctx.font='10.5px "Noto Serif SC",serif';
+        ctx.fillStyle='rgba(245,232,176,0.65)';
+        ctx.fillText(params.desc, W*0.57, H-BOTTOM_H/2);
+
+        topoT += 0.015;
+    }
+
+    document.querySelectorAll('.topo-tab').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.topo-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            currentDynasty = this.dataset.d;
+            topoT = 0; fieldCache = null; cacheKey = '';
+        });
+    });
+
+    resizeTopo();
+    window.addEventListener('resize', () => { resizeTopo(); fieldCache=null; });
+
+    const topoObs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting && !topoAnimId) {
+                (function loop() {
+                    drawTopoChart();
+                    topoAnimId = requestAnimationFrame(loop);
+                })();
+                topoObs.disconnect();
+            }
+        });
+    }, { threshold: 0.2 });
+    topoObs.observe(canvas);
+)();
+</script>

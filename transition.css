@@ -1,0 +1,175 @@
+/* 页面离开时：淡出 + 缩小 + 模糊 */
+body.fade-out {
+    opacity: 0;
+    transform: scale(0.95);
+    filter: blur(4px);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 页面进入时：从放大、模糊状态淡入 */
+body.fade-in {
+    opacity: 0;
+    transform: scale(1.05);
+    filter: blur(4px);
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 加载动画容器 */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #f5f5dc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.loading-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 加载动画样式 */
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.loading-text {
+  color: #3E2723;
+  font-size: 14pt;
+  font-weight: 600;
+  margin-left: 10px;
+}
+
+.loadingspinner {
+  --square: 26px;
+  --offset: 30px;
+  --duration: 2.4s;
+  --delay: 0.2s;
+  --timing-function: ease-in-out;
+  --in-duration: 0.1s;
+  --in-delay: 0.05s;
+  --in-timing-function: ease-out;
+  width: 120px;
+  height: 120px;
+  padding: 0px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 10px;
+  margin-bottom: 30px;
+  position: relative;
+  animation: rotate 4s linear infinite;
+  transform-origin: 60px 60px;
+}
+
+/* 为每个小圈设置初始位置，保持相对位置不变 */
+.loadingspinner #square1 {
+  left: 47px;
+  top: 17px;
+  animation: squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square2 {
+  left: 17px;
+  top: 47px;
+  animation: squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square3 {
+  left: 47px;
+  top: 47px;
+  animation: squarefadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square4 {
+  left: 77px;
+  top: 47px;
+  animation: squarefadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square5 {
+  left: 47px;
+  top: 77px;
+  animation: squarefadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner div {
+  display: inline-block;
+  background: #3E2723; /* 深棕色 */
+  border: none;
+  border-radius: 2px;
+  width: var(--square);
+  height: var(--square);
+  position: absolute;
+  padding: 0px;
+  margin: 0px;
+  font-size: 6pt;
+  color: #f5f5dc;
+  transform-origin: 100px 100px;
+}
+
+/* 定义圆形轨迹动画 */
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 为每个小圈设置初始位置，保持相对位置不变 */
+.loadingspinner #square1 {
+  left: 30px;
+  top: 0px;
+  animation: squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square2 {
+  left: 0px;
+  top: 30px;
+  animation: squarefadein var(--in-duration) calc(1 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square3 {
+  left: 30px;
+  top: 30px;
+  animation: squarefadein var(--in-duration) calc(2 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square4 {
+  left: 60px;
+  top: 30px;
+  animation: squarefadein var(--in-duration) calc(3 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+.loadingspinner #square5 {
+  left: 30px;
+  top: 60px;
+  animation: squarefadein var(--in-duration) calc(4 * var(--in-delay)) var(--in-timing-function) both;
+}
+
+/* 移除旧的动画定义 */
+
+@keyframes squarefadein {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.0;
+  }
+
+  100% {
+    transform: scale(1.0);
+    opacity: 1.0;
+  }
+}

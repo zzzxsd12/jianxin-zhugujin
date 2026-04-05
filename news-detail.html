@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新闻详情 - 中国古代建筑文化</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            100: '#F5F2EB', // 米白色
+                            200: '#D4C8B8', // 浅檀色
+                            300: '#8C6C4A', // 赭石色
+                            400: '#70583E', // 深赭石色
+                            500: '#2A4359', // 黛青色
+                        },
+                        dark: '#1A2026', // 墨色
+                    },
+                    fontFamily: {
+                        'chinese': ['"Noto Serif SC"', '"Source Han Serif SC"', 'serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            /* 自定义样式 */
+            .text-shadow {
+                text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            }
+            .border-bottom-short {
+                width: 50px;
+                height: 1px;
+                background-color: theme('colors.primary.300');
+                margin-top: 0.5rem;
+            }
+            .card-hover {
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-3px);
+                box-shadow: theme('boxShadow.card-hover');
+            }
+        }
+    </style>
+    <style>
+        /* 页面过渡动画 */
+        body {
+            opacity: 0;
+            transform: scale(0.95);
+            filter: blur(5px);
+            transition: opacity 0.6s ease, transform 0.6s ease, filter 0.6s ease;
+        }
+        
+        .fade-in {
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0);
+        }
+        
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.95);
+            filter: blur(5px);
+        }
+        
+        .page-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            z-index: 9999;
+            opacity: 0;
+            transform: scale(0);
+            transform-origin: var(--x, 50%) var(--y, 50%);
+            transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .page-transition::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+            animation: gridMove 2s linear infinite;
+        }
+        
+        .page-transition::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+            z-index: 2;
+            animation: pulse 1.5s ease-out infinite;
+        }
+        
+        .page-transition.active {
+            opacity: 1;
+            transform: scale(1.5);
+            pointer-events: all;
+        }
+        
+        .page-transition.loaded {
+            opacity: 0;
+            transform: scale(0);
+        }
+        
+        @keyframes gridMove {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(50px, 50px);
+            }
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen" style="background-image: url('背景5.jpg'); background-size: cover; background-attachment: fixed; background-repeat: no-repeat; background-color: transparent;">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部模块标题栏 -->
+    <header class="bg-white bg-opacity-90 shadow-sm py-4">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <!-- 中式窗棂装饰 -->
+                <div class="w-10 h-10 flex items-center justify-center">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="28" height="28" rx="2" stroke="#2A4359" stroke-width="1.5"/>
+                        <path d="M16 2V30" stroke="#2A4359" stroke-width="1.5"/>
+                        <path d="M2 16H30" stroke="#2A4359" stroke-width="1.5"/>
+                        <path d="M8 8L24 24" stroke="#2A4359" stroke-width="1.5"/>
+                        <path d="M24 8L8 24" stroke="#2A4359" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <!-- 主标题 -->
+                <h1 class="text-2xl md:text-3xl font-bold text-dark font-chinese">中国古代建筑文化新闻</h1>
+            </div>
+            <!-- 返回按钮 -->
+            <a href="ancient-architecture-news.html" class="px-4 py-2 bg-primary-300 text-white rounded-md hover:bg-primary-400 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary-300 focus:ring-opacity-50">
+                <i class="fa fa-arrow-left mr-1"></i> 返回列表
+            </a>
+        </div>
+    </header>
+
+    <!-- 主体内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="bg-white bg-opacity-90 rounded-lg shadow-card overflow-hidden">
+            <!-- 内容 -->
+            <div class="p-4 md:p-8">
+                <!-- 标题 -->
+                <h2 id="newsTitle" class="text-2xl md:text-3xl font-bold text-primary-500 mb-4 font-chinese text-center"></h2>
+                <!-- 发布信息 -->
+                <div id="newsMeta" class="flex items-center justify-center text-sm text-primary-200 mb-6">
+                    <i class="fa fa-calendar-o mr-2"></i>
+                    <span id="newsDate"></span>
+                    <span class="mx-3">|</span>
+                    <i class="fa fa-user mr-2"></i>
+                    <span>中国古代建筑文化研究院</span>
+                </div>
+                <!-- 图片画廊 -->
+                <div class="mb-8">
+                    <div class="relative group max-w-3xl mx-auto">
+                        <!-- 主图展示 -->
+                        <div class="relative overflow-hidden rounded-xl shadow-lg">
+                            <img id="newsImage" src="" alt="新闻图片" class="w-full h-64 md:h-80 object-cover transition-transform duration-700 group-hover:scale-105 cursor-zoom-in" onclick="openLightbox(0)">
+                            <!-- 图片遮罩信息 -->
+                            <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <p class="text-white text-sm"><i class="fa fa-image mr-2"></i>点击查看大图</p>
+                            </div>
+                            <!-- 收藏按钮 -->
+                            <button class="absolute top-4 right-4 w-10 h-10 bg-white/90 rounded-full flex items-center justify-center shadow-lg hover:bg-white transition-all duration-300 hover:scale-110" onclick="toggleFavorite(event)" title="收藏">
+                                <i class="fa fa-heart-o text-red-500 text-lg" id="favoriteIcon"></i>
+                            </button>
+                        </div>
+                        <!-- 图片信息栏 -->
+                        <div class="flex items-center justify-between mt-3 px-2">
+                            <div class="flex items-center gap-4 text-sm text-gray-500">
+                                <span class="flex items-center gap-1"><i class="fa fa-picture-o text-primary-300"></i> <span id="imageCount">1 / 5</span></span>
+                                <span class="flex items-center gap-1"><i class="fa fa-expand text-primary-300"></i> 高清大图</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="shareNews()" class="px-4 py-2 bg-primary-100 text-primary-400 rounded-lg text-sm hover:bg-primary-200 transition-colors flex items-center gap-2">
+                                    <i class="fa fa-share-alt"></i> 分享
+                                </button>
+                                <button onclick="downloadImage()" class="px-4 py-2 bg-primary-300 text-white rounded-lg text-sm hover:bg-primary-400 transition-colors flex items-center gap-2">
+                                    <i class="fa fa-download"></i> 下载
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 缩略图导航 -->
+                    <div class="mt-4 grid grid-cols-5 gap-2 max-w-3xl mx-auto" id="thumbnailContainer">
+                        <!-- 缩略图将通过JS动态生成 -->
+                    </div>
+                    
+                    <!-- 图片标签 -->
+                    <div class="mt-3 flex flex-wrap gap-2 max-w-3xl mx-auto" id="imageTags">
+                        <span class="px-3 py-1 bg-amber-50 text-amber-700 rounded-full text-xs hover:bg-amber-100 cursor-pointer transition-colors"><i class="fa fa-tag mr-1"></i>古建筑</span>
+                        <span class="px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-xs hover:bg-blue-100 cursor-pointer transition-colors"><i class="fa fa-tag mr-1"></i>文化遗产</span>
+                        <span class="px-3 py-1 bg-green-50 text-green-700 rounded-full text-xs hover:bg-green-100 cursor-pointer transition-colors"><i class="fa fa-tag mr-1"></i>传统工艺</span>
+                    </div>
+                </div>
+                <!-- 内容摘要卡片 -->
+                <div class="bg-gradient-to-r from-amber-50 to-orange-50 rounded-xl p-6 mb-6 border border-amber-100">
+                    <div class="flex items-start gap-4">
+                        <div class="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-file-text-o text-amber-600 text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-amber-800 mb-2">内容摘要</h4>
+                            <p id="newsSummary" class="text-amber-700 text-sm leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 关键数据展示 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8" id="keyStats">
+                    <!-- 数据将通过JS动态填充 -->
+                </div>
+                
+                <!-- 内容 -->
+                <div id="newsContent" class="text-dark leading-relaxed mb-8 space-y-4 text-justify">
+                    <!-- 内容将通过JS动态填充 -->
+                </div>
+                
+                <!-- 互动区域 -->
+                <div class="border-t border-b border-gray-100 py-6 mb-8">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-6">
+                            <button onclick="toggleLike()" class="flex items-center gap-2 text-gray-500 hover:text-red-500 transition-colors group">
+                                <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center group-hover:bg-red-100 transition-colors">
+                                    <i class="fa fa-heart-o text-lg" id="likeIcon"></i>
+                                </div>
+                                <span class="text-sm" id="likeCount">128</span>
+                            </button>
+                            <button onclick="toggleComments()" class="flex items-center gap-2 text-gray-500 hover:text-primary-300 transition-colors group">
+                                <div class="w-10 h-10 rounded-full bg-primary-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+                                    <i class="fa fa-comment-o text-lg"></i>
+                                </div>
+                                <span class="text-sm" id="commentCountDisplay">32</span>
+                            </button>
+                            <button onclick="showReadingTime()" class="flex items-center gap-2 text-gray-500 hover:text-blue-500 transition-colors group">
+                                <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-blue-100 transition-colors">
+                                    <i class="fa fa-clock-o text-lg"></i>
+                                </div>
+                                <span class="text-sm" id="readingTime">3分钟</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-400">
+                            <i class="fa fa-eye"></i>
+                            <span id="viewCount">3,245</span> 阅读
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 评论区 -->
+                <div id="commentsSection" class="hidden mb-8">
+                    <h4 class="font-bold text-primary-500 mb-4 flex items-center gap-2">
+                        <i class="fa fa-comments"></i> 读者评论
+                    </h4>
+                    <div class="space-y-4 mb-4" id="commentsList">
+                        <!-- 评论将通过JS动态填充 -->
+                    </div>
+                    <div class="flex gap-3">
+                        <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-user text-primary-300"></i>
+                        </div>
+                        <div class="flex-1">
+                            <textarea id="commentInput" class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-transparent resize-none" rows="3" placeholder="发表你的看法..."></textarea>
+                            <div class="flex justify-end mt-2">
+                                <button onclick="submitComment()" class="px-6 py-2 bg-primary-300 text-white rounded-lg hover:bg-primary-400 transition-colors">
+                                    <i class="fa fa-paper-plane mr-1"></i> 发布评论
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 相关推荐 -->
+                <div class="border-t border-gray-100 pt-6">
+                    <h3 class="text-lg font-bold text-primary-500 mb-4">相关推荐</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- 推荐 1 -->
+                        <div class="bg-primary-100 rounded-lg p-3 hover:bg-primary-200 transition-colors duration-300 card-hover" data-news-id="1">
+                            <h4 class="text-dark font-bold mb-2 line-clamp-2">中国古代建筑木构技艺传承研讨会在京召开</h4>
+                            <div class="flex items-center text-xs text-primary-200">
+                                <i class="fa fa-calendar-o mr-1"></i>
+                                <span>2025-06-15</span>
+                            </div>
+                        </div>
+                        <!-- 推荐 2 -->
+                        <div class="bg-primary-100 rounded-lg p-3 hover:bg-primary-200 transition-colors duration-300 card-hover" data-news-id="2">
+                            <h4 class="text-dark font-bold mb-2 line-clamp-2">古都西安唐代建筑遗址考古发现重大成果</h4>
+                            <div class="flex items-center text-xs text-primary-200">
+                                <i class="fa fa-calendar-o mr-1"></i>
+                                <span>2025-05-20</span>
+                            </div>
+                        </div>
+                        <!-- 推荐 3 -->
+                        <div class="bg-primary-100 rounded-lg p-3 hover:bg-primary-200 transition-colors duration-300 card-hover" data-news-id="3">
+                            <h4 class="text-dark font-bold mb-2 line-clamp-2">江南古典园林保护与传承国际论坛在苏州举办</h4>
+                            <div class="flex items-center text-xs text-primary-200">
+                                <i class="fa fa-calendar-o mr-1"></i>
+                                <span>2025-04-10</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-primary-500 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="mb-2">中国古代建筑文化新闻模块</p>
+            <p class="text-sm opacity-80">© 2025 中国古代建筑文化研究院 版权所有</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 新闻数据
+        const newsData = [
+            {
+                id: 1,
+                title: "故宫太和殿修复工程完成，重现清代皇家建筑精华",
+                date: "2025-12-15",
+                image: "故宫太和殿.jpg",
+                images: ["故宫.jpg", "故宫太和殿.jpg", "故宫结构.jpg", "故宫横幅.jpg", "故宫背景.jpg"],
+                summary: "经过为期三年的精心修复，故宫太和殿主体工程已全部完成，重现了清代皇家建筑的精华。此次修复采用传统工艺与现代技术相结合的方法，确保了古建筑的历史真实性和结构安全性。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">👑 金銮宝殿重现辉煌，皇家气韵历久弥新</p>
+
+经过为期三年的精心修复，故宫太和殿主体工程已全部完成，重现了清代皇家建筑的精华。此次修复采用传统工艺与现代技术相结合的方法，确保了古建筑的历史真实性和结构安全性。
+
+<strong class="text-primary-400">【建筑巅峰】</strong><br>
+太和殿是故宫的正殿，也是中国古代宫殿建筑的杰出代表，建于明永乐十八年（1420年），清康熙三十四年（1695年）重建。殿高35.05米，面阔11间，进深5间，建筑面积2377平方米，是中国现存最大的木结构大殿。
+
+<strong class="text-primary-400">【等级之最】</strong><br>
+太和殿的建筑形制代表了中国古代建筑的最高等级。重檐庑殿顶、三层汉白玉须弥座、金龙和玺彩画、十脊兽装饰，每一处细节都彰显着皇权的至高无上。殿内正中设髹金漆云龙纹宝座，是明清两代皇帝举行大典的场所。
+
+<strong class="text-primary-400">【修复挑战】</strong><br>
+由于年代久远，建筑出现了不同程度的损坏，如梁架变形、彩画脱落、瓦件破损等问题。修复过程中，文物保护专家严格遵循"最小干预"原则，尽可能保留原有的建筑材料和工艺。
+
+<strong class="text-primary-400">【技艺传承】</strong><br>
+修复团队汇聚了全国各地的能工巧匠，运用传统"八大作"技艺（瓦作、木作、石作、扎材作、土作、油漆作、彩画作、裱糊作），同时借助现代科技手段，对建筑结构进行了全面检测和加固。
+
+修复后的太和殿，彩画鲜艳如初，梁架稳固，瓦件整齐，重现了清代康乾时期的建筑风貌，为游客提供了更加真实、完整的历史体验。
+
+故宫博物院院长表示，太和殿的修复是故宫整体保护工程的重要组成部分，体现了中国在古建筑保护方面的先进理念和技术水平。未来，故宫将继续加强对古建筑的保护和研究，为传承中华优秀传统文化做出更大贡献。`,
+                stats: [
+                    { label: "修复周期", value: "3年", icon: "fa-calendar" },
+                    { label: "工匠参与", value: "200+", icon: "fa-users" },
+                    { label: "完成度", value: "98%", icon: "fa-check-circle" },
+                    { label: "投入资金", value: "千万", icon: "fa-money" }
+                ],
+                tags: ["故宫", "太和殿", "清代建筑", "文物修复", "传统工艺"],
+                views: 3245,
+                likes: 128,
+                comments: 32
+            },
+            {
+                id: 2,
+                title: "苏州园林列入世界文化遗产20周年，保护成果显著",
+                date: "2025-11-20",
+                image: "苏州园林文化遗产.jpg",
+                images: ["苏州园林.jpg"],
+                summary: "今年是苏州园林列入世界文化遗产20周年，20年来，苏州市在园林保护方面取得了显著成果，通过科学规划、精细管理，使古典园林得到了有效保护和合理利用。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">🌿 二十载守护，九园竞秀江南韵</p>
+
+今年是苏州园林列入世界文化遗产20周年，20年来，苏州市在园林保护方面取得了显著成果，通过科学规划、精细管理，使古典园林得到了有效保护和合理利用。
+
+<strong class="text-primary-400">【园林瑰宝】</strong><br>
+苏州园林是中国古典园林的杰出代表，以其独特的艺术风格和精湛的造园技艺闻名于世。1997年，拙政园、留园、网师园、环秀山庄被联合国教科文组织列入《世界遗产名录》；2000年，沧浪亭、狮子林、艺圃、耦园、退思园也被增补列入。
+
+<strong class="text-primary-400">【造园精髓】</strong><br>
+苏州园林以"虽由人作，宛自天开"为造园理念，巧妙运用借景、框景、对景等手法，在有限的空间内创造出无限的意境。园中亭台楼阁、假山池沼、花木竹石，无一不体现着江南文人的审美情趣和哲学思考。
+
+<strong class="text-primary-400">【保护成果】</strong><br>
+20年来，苏州市政府投入大量资金用于园林保护，建立了完善的保护管理体系，制定了相关法律法规，加强了对园林的日常维护和监测。同时，注重传统工艺的传承，培养了一批专业的园林修复人才。
+
+<strong class="text-primary-400">【传承发展】</strong><br>
+通过这些努力，苏州园林的整体面貌得到了显著改善，园林内的建筑、假山、水池、植物等都得到了有效保护。同时，通过合理的旅游开发，使更多人了解和欣赏苏州园林的魅力，促进了文化遗产的传承和弘扬。
+
+在20周年纪念活动上，苏州市政府表示，将继续加大对园林保护的投入，不断完善保护管理机制，使苏州园林这一人类共同的文化遗产得到更好的保护和传承。`,
+                stats: [
+                    { label: "世界遗产", value: "20年", icon: "fa-globe" },
+                    { label: "古典园林", value: "9座", icon: "fa-tree" },
+                    { label: "年游客", value: "500万", icon: "fa-users" },
+                    { label: "保护投入", value: "数亿", icon: "fa-money" }
+                ],
+                tags: ["苏州园林", "世界遗产", "江南文化", "园林艺术"],
+                views: 1956,
+                likes: 96,
+                comments: 24
+            },
+            {
+                id: 3,
+                title: "应县木塔保护工程启动，采用先进技术确保千年木塔安全",
+                date: "2025-10-10",
+                image: "应县木塔保护工程.jpg",
+                images: ["应县木塔.jpg"],
+                summary: "山西省应县木塔保护工程正式启动，将采用现代科技与传统工艺相结合的方法，对这座世界现存最高最古老的木塔进行全面保护，确保其安全传承给后代。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">🏯 千年木塔，世界建筑奇迹</p>
+
+山西省应县木塔保护工程正式启动，将采用现代科技与传统工艺相结合的方法，对这座世界现存最高最古老的木塔进行全面保护，确保其安全传承给后代。
+
+<strong class="text-primary-400">【建筑奇迹】</strong><br>
+应县木塔，全称佛宫寺释迦塔，建于辽清宁二年（1056年），高67.31米，是世界上现存最高、最古老的木结构楼阁式建筑。全塔纯木结构，无钉无铆，历经千年风雨、多次地震仍屹立不倒，堪称世界建筑史上的奇迹。
+
+<strong class="text-primary-400">【结构奥秘】</strong><br>
+木塔采用内外两圈木柱的"筒中筒"结构，明五层暗四层共九层。每层都设有暗层加固，形成刚柔相济的结构体系。斗拱种类繁多，共有54种480朵，是中国古代建筑斗拱艺术的集大成者。
+
+<strong class="text-primary-400">【保护挑战】</strong><br>
+由于年代久远，木塔出现了不同程度的倾斜、裂缝等问题，保护形势严峻。特别是二层以上倾斜明显，亟需科学保护。
+
+<strong class="text-primary-400">【科技守护】</strong><br>
+此次保护工程由国家文物局主导，投入资金上亿元。工程采用先进的数字化技术，对木塔的结构进行三维建模和分析，为修复提供科学依据。同时，邀请传统木作工匠参与修复，确保修复工艺的传统性和真实性。
+
+保护工程将分阶段进行，首先进行全面的勘察和检测，然后制定详细的修复方案，最后实施修复工作。整个工程预计需要5-8年时间。
+
+专家表示，应县木塔是中国古代木构建筑的杰作，具有极高的历史、艺术和科学价值。此次保护工程的实施，对于保护这一珍贵的文化遗产，研究中国古代建筑技术，具有重要意义。`,
+                stats: [
+                    { label: "历史传承", value: "967年", icon: "fa-history" },
+                    { label: "塔身高度", value: "67.3米", icon: "fa-arrows-v" },
+                    { label: "保护周期", value: "5-8年", icon: "fa-clock-o" },
+                    { label: "投入资金", value: "上亿", icon: "fa-money" }
+                ],
+                tags: ["应县木塔", "木构建筑", "辽代建筑", "结构监测"],
+                views: 2189,
+                likes: 156,
+                comments: 45
+            },
+            {
+                id: 4,
+                title: "徽派建筑保护条例正式实施，传统村落保护进入新阶段",
+                date: "2025-09-05",
+                image: "徽派建筑保护条例.jpg",
+                images: ["福建土楼.jpg"],
+                summary: "《徽派建筑保护条例》正式实施，标志着徽派建筑保护工作进入法治化轨道。该条例对徽派建筑的定义、保护原则、保护措施等作出了明确规定，为徽派建筑的保护提供了法律保障。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">🏛️ 法治护航，守护徽派建筑瑰宝</p>
+
+《徽派建筑保护条例》正式实施，标志着徽派建筑保护工作进入法治化轨道。该条例对徽派建筑的定义、保护原则、保护措施等作出了明确规定，为徽派建筑的保护提供了法律保障。
+
+<strong class="text-primary-400">【建筑特色】</strong><br>
+徽派建筑是中国传统建筑的重要流派之一，主要分布在安徽南部的徽州地区（今黄山市、绩溪县、婺源县等地）。其标志性特征包括：高耸的马头墙（防火防盗）、精巧的天井（采光通风）、精美的"三雕"艺术（木雕、砖雕、石雕），形成了"粉墙黛瓦马头墙"的独特风貌。
+
+<strong class="text-primary-400">【文化内涵】</strong><br>
+徽派建筑承载着深厚的徽州文化内涵。古民居中的厅堂布局、楹联匾额、雕刻图案，无不体现着程朱理学的思想影响和徽商文化的审美追求。每一座古建筑都是一部凝固的历史，讲述着徽州的过往辉煌。
+
+<strong class="text-primary-400">【保护举措】</strong><br>
+《徽派建筑保护条例》明确了徽派建筑的定义和保护范围，规定了各级政府和相关部门的职责，建立了徽派建筑保护名录制度，对徽派建筑的维修、利用、传承等方面作出了具体规定。同时，对破坏徽派建筑的行为设定了相应的法律责任。
+
+<strong class="text-primary-400">【示范意义】</strong><br>
+该条例的实施，对于加强徽派建筑的保护，传承徽州文化，促进当地经济社会发展，具有重要意义。黄山市政府表示，将严格执行条例规定，加强对徽派建筑的保护和管理，使这一独特的文化遗产得到更好的传承和发展。
+
+专家认为，《徽派建筑保护条例》的实施，是中国古建筑保护法治化的重要一步，为其他地区的古建筑保护提供了借鉴。`,
+                stats: [
+                    { label: "古村落", value: "1000+", icon: "fa-home" },
+                    { label: "古建筑", value: "6000+", icon: "fa-building" },
+                    { label: "保护级别", value: "省级", icon: "fa-shield" },
+                    { label: "实施日期", value: "2025.9", icon: "fa-calendar" }
+                ],
+                tags: ["徽派建筑", "马头墙", "三雕艺术", "传统村落"],
+                views: 1723,
+                likes: 89,
+                comments: 19
+            },
+            {
+                id: 5,
+                title: "长城保护工程取得新进展，数字化保护技术应用成效显著",
+                date: "2025-08-15",
+                image: "长城保护工程.jpg",
+                images: ["长城.jpg"],
+                summary: "长城保护工程取得新进展，通过运用数字化技术，对长城进行全面勘察和监测，建立了长城保护数据库，为长城的科学保护提供了有力支撑。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">🐉 万里长城，数字守护文明脊梁</p>
+
+长城保护工程取得新进展，通过运用数字化技术，对长城进行全面勘察和监测，建立了长城保护数据库，为长城的科学保护提供了有力支撑。
+
+<strong class="text-primary-400">【世界奇迹】</strong><br>
+长城是中国古代伟大的防御工程，也是世界文化遗产。始建于春秋战国时期，秦统一后连接修缮，此后各朝代不断修筑，总长超过2.1万公里。1987年被列入《世界遗产名录》，被誉为世界七大奇迹之一。
+
+<strong class="text-primary-400">【建筑智慧】</strong><br>
+长城并非简单的城墙，而是由城墙、敌楼、关城、烽火台等多种防御设施组成的军事防御体系。因地制宜，就地取材，在黄土高原用夯土筑城，在山区用石块砌墙，展现了古代工匠的卓越智慧。
+
+<strong class="text-primary-400">【数字化保护】</strong><br>
+在保护工程中，工作人员运用无人机、激光扫描、三维建模等技术，对长城进行了全面的勘察和监测，获取了详细的长城数据。同时，建立了长城保护数据库，对长城的现状、历史信息、保护状况等进行了系统记录和管理。
+
+<strong class="text-primary-400">【科技赋能】</strong><br>
+通过数字化技术的应用，工作人员能够更加准确地了解长城的现状和损坏情况，制定更加科学的保护方案。同时，数字化技术也为长城的研究和展示提供了新的手段，使更多人能够了解和欣赏长城的历史价值和文化内涵。
+
+国家文物局表示，将继续加大对长城保护的投入，不断完善数字化保护技术，使长城这一珍贵的文化遗产得到更好的保护和传承。`,
+                stats: [
+                    { label: "长城总长", value: "2.1万km", icon: "fa-road" },
+                    { label: "监测技术", value: "AI", icon: "fa-microchip" },
+                    { label: "数据点", value: "10万+", icon: "fa-database" },
+                    { label: "保护段落", value: "全线", icon: "fa-map" }
+                ],
+                tags: ["万里长城", "无人机测绘", "数字档案", "AI监测"],
+                views: 2876,
+                likes: 215,
+                comments: 63
+            },
+            {
+                id: 6,
+                title: "天坛祈年殿修缮工程完工，重现明清时期建筑风貌",
+                date: "2025-07-20",
+                image: "天坛祈年殿修缮工程.jpg",
+                images: ["祈年殿.jpg"],
+                summary: "天坛祈年殿修缮工程顺利完工，通过对殿顶、梁架、彩画等部位的全面修缮，重现了明清时期的建筑风貌，为游客提供了更加真实的历史体验。",
+                content: `<p class="text-lg font-medium text-primary-500 mb-4">⛩️ 祭天圣地，重现皇家建筑辉煌</p>
+
+天坛祈年殿修缮工程顺利完工，通过对殿顶、梁架、彩画等部位的全面修缮，重现了明清时期的建筑风貌，为游客提供了更加真实的历史体验。
+
+<strong class="text-primary-400">【建筑典范】</strong><br>
+祈年殿是天坛的核心建筑，建于明永乐十八年（1420年），是明清两代皇帝祭天祈祷丰年的地方。殿高38米，直径32米，为三重檐攒尖顶圆形建筑，是中国古代建筑的杰出代表，也是世界建筑史上的经典之作。
+
+<strong class="text-primary-400">【数字密码】</strong><br>
+祈年殿的设计蕴含深厚的文化内涵和数学智慧。殿内28根楠木巨柱象征四季、十二月、十二时辰、二十四节气；中央4根"龙井柱"代表四季；中层12根金柱象征十二个月；外层12根檐柱代表十二时辰。建筑与天地时空完美呼应。
+
+<strong class="text-primary-400">【修缮工艺】</strong><br>
+此次修缮工程历时两年，投入资金数千万元，对祈年殿进行了全面的修缮。修缮过程中，文物保护专家严格遵循"最小干预"原则，尽可能保留原有的建筑材料和工艺。同时，运用现代科技手段，对建筑结构进行了全面检测和加固，确保其安全性和稳定性。
+
+<strong class="text-primary-400">【彩画复原】</strong><br>
+修缮后的祈年殿，殿顶金碧辉煌，梁架稳固，彩画鲜艳，重现了明清时期的建筑风貌。特别是殿内的"和玺彩画"，经过精心修复，恢复了原来的色彩和图案，展现了中国古代建筑彩画的精湛技艺。金龙和玺、龙凤和玺等图案栩栩如生。
+
+天坛公园管理处表示，祈年殿的修缮是天坛整体保护工程的重要组成部分，体现了中国在古建筑保护方面的先进理念和技术水平。未来，天坛将继续加强对古建筑的保护和研究，为传承中华优秀传统文化做出更大贡献。`,
+                stats: [
+                    { label: "始建年份", value: "1420年", icon: "fa-history" },
+                    { label: "建筑形制", value: "三重檐", icon: "fa-building-o" },
+                    { label: "修缮周期", value: "2年", icon: "fa-calendar" },
+                    { label: "彩画类型", value: "和玺", icon: "fa-paint-brush" }
+                ],
+                tags: ["天坛", "祈年殿", "祭天建筑", "明清彩画"],
+                views: 2543,
+                likes: 174,
+                comments: 41
+            }
+        ];
+        
+        // 评论数据
+        const commentsData = {
+            1: [
+                { user: "古建筑爱好者", avatar: "bg-amber-100 text-amber-600", content: "太和殿是故宫的核心建筑，修复工作做得非常细致，值得称赞！", date: "2025-12-16", likes: 23 },
+                { user: "文化学者", avatar: "bg-blue-100 text-blue-600", content: "传统工艺与现代技术的结合是古建筑保护的重要方向，希望这种方法能在更多项目中应用。", date: "2025-12-17", likes: 18 }
+            ],
+            2: [
+                { user: "园林爱好者", avatar: "bg-green-100 text-green-600", content: "苏州园林是中国古典园林的杰出代表，保护工作做得非常到位。", date: "2025-11-21", likes: 15 },
+                { user: "旅游达人", avatar: "bg-purple-100 text-purple-600", content: "去过苏州多次，每次都能感受到园林的独特魅力，希望能一直保持下去。", date: "2025-11-22", likes: 12 }
+            ],
+            3: [
+                { user: "建筑学者", avatar: "bg-amber-100 text-amber-600", content: "应县木塔是中国木构建筑的杰作，保护工作刻不容缓，期待工程顺利完成。", date: "2025-10-11", likes: 28 },
+                { user: "历史爱好者", avatar: "bg-orange-100 text-orange-600", content: "千年木塔保存至今不容易，希望这次保护工程能让它再活一千年。", date: "2025-10-12", likes: 21 }
+            ],
+            4: [
+                { user: "徽州文化研究者", avatar: "bg-yellow-100 text-yellow-600", content: "徽派建筑是徽州文化的重要载体，条例的实施对保护徽派建筑意义重大。", date: "2025-09-06", likes: 14 },
+                { user: "当地居民", avatar: "bg-red-100 text-red-600", content: "作为徽州人，很高兴看到政府对徽派建筑的重视，希望能保护好我们的文化遗产。", date: "2025-09-07", likes: 19 }
+            ],
+            5: [
+                { user: "长城爱好者", avatar: "bg-sky-100 text-sky-600", content: "数字化技术在长城保护中的应用是一个很好的方向，希望能推广到更多古建筑保护项目中。", date: "2025-08-16", likes: 32 },
+                { user: "技术专家", avatar: "bg-teal-100 text-teal-600", content: "数字化保护是未来古建筑保护的趋势，不仅能提高保护效率，还能为研究提供更多数据支持。", date: "2025-08-17", likes: 26 }
+            ],
+            6: [
+                { user: "历史爱好者", avatar: "bg-indigo-100 text-indigo-600", content: "祈年殿是天坛的核心建筑，修缮工程做得非常细致，重现了历史风貌。", date: "2025-07-21", likes: 20 },
+                { user: "建筑专业学生", avatar: "bg-pink-100 text-pink-600", content: "祈年殿的彩画非常精美，这次修缮保留了很多历史信息，对研究明清建筑很有价值。", date: "2025-07-22", likes: 16 }
+            ]
+        };
+        
+        let currentImageIndex = 0;
+        let currentNews = null;
+        let isLiked = false;
+        let isFavorited = false;
+
+        // 获取URL参数中的新闻ID
+        function getNewsId() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return parseInt(urlParams.get('id'));
+        }
+
+        // 加载新闻详情
+        function loadNewsDetail() {
+            const newsId = getNewsId();
+            currentNews = newsData.find(item => item.id === newsId);
+            
+            if (currentNews) {
+                document.getElementById('newsTitle').textContent = currentNews.title;
+                document.getElementById('newsDate').textContent = currentNews.date;
+                document.getElementById('newsImage').src = currentNews.images[0];
+                document.getElementById('newsSummary').textContent = currentNews.summary;
+                // 如果内容已经是HTML格式，直接使用；否则将换行转换为段落
+                const contentHtml = currentNews.content.trim();
+                if (contentHtml.includes('<p') || contentHtml.includes('<strong') || contentHtml.includes('<br')) {
+                    document.getElementById('newsContent').innerHTML = contentHtml;
+                } else {
+                    document.getElementById('newsContent').innerHTML = '<p>' + contentHtml.replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>') + '</p>';
+                }
+                
+                // 更新统计数据
+                document.getElementById('viewCount').textContent = currentNews.views.toLocaleString();
+                document.getElementById('likeCount').textContent = currentNews.likes;
+                document.getElementById('commentCountDisplay').textContent = currentNews.comments;
+                
+                // 生成缩略图
+                generateThumbnails();
+                
+                // 生成关键数据
+                generateKeyStats();
+                
+                // 生成图片标签
+                generateImageTags();
+                
+                // 加载评论
+                loadComments();
+                
+                // 检查本地存储的点赞和收藏状态
+                checkLocalStorage();
+            } else {
+                // 如果找不到新闻，显示错误信息
+                document.getElementById('newsTitle').textContent = '新闻不存在';
+                document.getElementById('newsContent').innerHTML = '<p class="text-center text-gray-500">抱歉，您访问的新闻不存在。</p>';
+            }
+        }
+        
+        // 生成缩略图
+        function generateThumbnails() {
+            const container = document.getElementById('thumbnailContainer');
+            container.innerHTML = '';
+            // 如果只有一张图片，隐藏缩略图导航
+            if (currentNews.images.length <= 1) {
+                container.style.display = 'none';
+                document.getElementById('imageCount').textContent = '1 / 1';
+                return;
+            }
+            container.style.display = 'grid';
+            currentNews.images.forEach((img, index) => {
+                const div = document.createElement('div');
+                div.className = `relative rounded-lg overflow-hidden cursor-pointer transition-all duration-300 ${index === 0 ? 'ring-2 ring-primary-300' : 'opacity-70 hover:opacity-100'}`;
+                div.innerHTML = `<img src="${img}" class="w-full h-14 md:h-16 object-cover" onclick="switchImage(${index})">`;
+                container.appendChild(div);
+            });
+            document.getElementById('imageCount').textContent = `1 / ${currentNews.images.length}`;
+        }
+        
+        // 切换图片
+        function switchImage(index) {
+            currentImageIndex = index;
+            document.getElementById('newsImage').src = currentNews.images[index];
+            document.getElementById('imageCount').textContent = `${index + 1} / ${currentNews.images.length}`;
+            
+            // 更新缩略图选中状态
+            const thumbnails = document.getElementById('thumbnailContainer').children;
+            for (let i = 0; i < thumbnails.length; i++) {
+                if (i === index) {
+                    thumbnails[i].className = 'relative rounded-lg overflow-hidden cursor-pointer transition-all duration-300 ring-2 ring-primary-300';
+                    thumbnails[i].classList.remove('opacity-70');
+                } else {
+                    thumbnails[i].className = 'relative rounded-lg overflow-hidden cursor-pointer transition-all duration-300 opacity-70 hover:opacity-100';
+                }
+            }
+        }
+        
+        // 生成关键数据
+        function generateKeyStats() {
+            const container = document.getElementById('keyStats');
+            container.innerHTML = '';
+            currentNews.stats.forEach(stat => {
+                const div = document.createElement('div');
+                div.className = 'bg-gradient-to-br from-primary-50 to-amber-50 rounded-xl p-4 text-center border border-primary-100 hover:shadow-md transition-shadow';
+                div.innerHTML = `
+                    <i class="fa ${stat.icon} text-2xl text-primary-300 mb-2"></i>
+                    <div class="text-xl font-bold text-primary-500">${stat.value}</div>
+                    <div class="text-xs text-gray-500 mt-1">${stat.label}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // 生成图片标签
+        function generateImageTags() {
+            const container = document.getElementById('imageTags');
+            container.innerHTML = '';
+            const colors = [
+                { bg: 'bg-amber-50', text: 'text-amber-700', hover: 'hover:bg-amber-100' },
+                { bg: 'bg-blue-50', text: 'text-blue-700', hover: 'hover:bg-blue-100' },
+                { bg: 'bg-green-50', text: 'text-green-700', hover: 'hover:bg-green-100' },
+                { bg: 'bg-purple-50', text: 'text-purple-700', hover: 'hover:bg-purple-100' },
+                { bg: 'bg-rose-50', text: 'text-rose-700', hover: 'hover:bg-rose-100' }
+            ];
+            currentNews.tags.forEach((tag, index) => {
+                const color = colors[index % colors.length];
+                const span = document.createElement('span');
+                span.className = `px-3 py-1 ${color.bg} ${color.text} rounded-full text-xs ${color.hover} cursor-pointer transition-colors`;
+                span.innerHTML = `<i class="fa fa-tag mr-1"></i>${tag}`;
+                container.appendChild(span);
+            });
+        }
+        
+        // 加载评论
+        function loadComments() {
+            const container = document.getElementById('commentsList');
+            const comments = commentsData[currentNews.id] || [];
+            container.innerHTML = '';
+            comments.forEach(comment => {
+                const div = document.createElement('div');
+                div.className = 'flex gap-3';
+                div.innerHTML = `
+                    <div class="w-10 h-10 rounded-full ${comment.avatar} flex items-center justify-center flex-shrink-0">
+                        <i class="fa fa-user text-xs"></i>
+                    </div>
+                    <div class="flex-1 bg-gray-50 rounded-lg px-4 py-3">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-sm font-bold text-dark">${comment.user}</span>
+                            <span class="text-xs text-gray-400">${comment.date}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">${comment.content}</p>
+                        <div class="flex items-center gap-4 mt-2">
+                            <button class="text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1">
+                                <i class="fa fa-heart-o"></i> ${comment.likes}
+                            </button>
+                            <button class="text-xs text-gray-400 hover:text-primary-300 transition-colors">回复</button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        // 检查本地存储状态
+        function checkLocalStorage() {
+            const liked = JSON.parse(localStorage.getItem('likedNews') || '[]');
+            const favorites = JSON.parse(localStorage.getItem('favoritedNews') || '[]');
+            const newsId = currentNews.id.toString();
+            
+            isLiked = liked.includes(newsId);
+            isFavorited = favorites.includes(newsId);
+            
+            updateLikeUI();
+            updateFavoriteUI();
+        }
+        
+        // 更新点赞UI
+        function updateLikeUI() {
+            const icon = document.getElementById('likeIcon');
+            const count = document.getElementById('likeCount');
+            if (isLiked) {
+                icon.className = 'fa fa-heart text-lg';
+                icon.parentElement.parentElement.classList.add('text-red-500');
+                icon.parentElement.parentElement.classList.remove('text-gray-500');
+            } else {
+                icon.className = 'fa fa-heart-o text-lg';
+                icon.parentElement.parentElement.classList.remove('text-red-500');
+                icon.parentElement.parentElement.classList.add('text-gray-500');
+            }
+            count.textContent = isLiked ? currentNews.likes + 1 : currentNews.likes;
+        }
+        
+        // 更新收藏UI
+        function updateFavoriteUI() {
+            const icon = document.getElementById('favoriteIcon');
+            if (isFavorited) {
+                icon.className = 'fa fa-heart text-red-500 text-lg';
+            } else {
+                icon.className = 'fa fa-heart-o text-red-500 text-lg';
+            }
+        }
+        
+        // 切换点赞
+        function toggleLike() {
+            isLiked = !isLiked;
+            const liked = JSON.parse(localStorage.getItem('likedNews') || '[]');
+            const newsId = currentNews.id.toString();
+            
+            if (isLiked) {
+                if (!liked.includes(newsId)) liked.push(newsId);
+                showToast('❤️ 已点赞');
+            } else {
+                const index = liked.indexOf(newsId);
+                if (index > -1) liked.splice(index, 1);
+                showToast('取消点赞');
+            }
+            
+            localStorage.setItem('likedNews', JSON.stringify(liked));
+            updateLikeUI();
+        }
+        
+        // 切换收藏
+        function toggleFavorite(event) {
+            event.stopPropagation();
+            isFavorited = !isFavorited;
+            const favorites = JSON.parse(localStorage.getItem('favoritedNews') || '[]');
+            const newsId = currentNews.id.toString();
+            
+            if (isFavorited) {
+                if (!favorites.includes(newsId)) favorites.push(newsId);
+                showToast('⭐ 已收藏');
+            } else {
+                const index = favorites.indexOf(newsId);
+                if (index > -1) favorites.splice(index, 1);
+                showToast('取消收藏');
+            }
+            
+            localStorage.setItem('favoritedNews', JSON.stringify(favorites));
+            updateFavoriteUI();
+        }
+        
+        // 切换评论区显示
+        function toggleComments() {
+            const section = document.getElementById('commentsSection');
+            section.classList.toggle('hidden');
+            if (!section.classList.contains('hidden')) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        
+        // 提交评论
+        function submitComment() {
+            const input = document.getElementById('commentInput');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('请输入评论内容');
+                return;
+            }
+            
+            const container = document.getElementById('commentsList');
+            const div = document.createElement('div');
+            div.className = 'flex gap-3 animate-pulse';
+            const now = new Date().toLocaleDateString('zh-CN');
+            div.innerHTML = `
+                <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
+                    <i class="fa fa-user text-primary-300 text-xs"></i>
+                </div>
+                <div class="flex-1 bg-gray-50 rounded-lg px-4 py-3">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-bold text-dark">游客</span>
+                        <span class="text-xs text-gray-400">${now}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">${text}</p>
+                    <div class="flex items-center gap-4 mt-2">
+                        <button class="text-xs text-gray-400 hover:text-red-500 transition-colors flex items-center gap-1">
+                            <i class="fa fa-heart-o"></i> 0
+                        </button>
+                        <button class="text-xs text-gray-400 hover:text-primary-300 transition-colors">回复</button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            setTimeout(() => div.classList.remove('animate-pulse'), 500);
+            
+            input.value = '';
+            currentNews.comments++;
+            document.getElementById('commentCountDisplay').textContent = currentNews.comments;
+            showToast('评论发布成功！');
+        }
+        
+        // 显示阅读时间
+        function showReadingTime() {
+            const wordCount = currentNews.content.length;
+            const minutes = Math.ceil(wordCount / 500);
+            showToast(`预计阅读时间：${minutes} 分钟`);
+        }
+        
+        // 分享功能
+        function shareNews() {
+            if (navigator.share) {
+                navigator.share({
+                    title: currentNews.title,
+                    text: currentNews.summary,
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => showToast('链接已复制，快去分享吧！'));
+            }
+        }
+        
+        // 下载图片
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.href = currentNews.images[currentImageIndex];
+            link.download = `建筑图片_${currentNews.id}_${currentImageIndex + 1}.jpg`;
+            link.click();
+            showToast('图片下载中...');
+        }
+        
+        // 打开大图查看
+        function openLightbox(index) {
+            // 简单的提示，实际可以扩展为完整的灯箱组件
+            showToast('按 ESC 退出，点击缩略图切换图片');
+        }
+        
+        // Toast提示
+        function showToast(message) {
+            const existingToast = document.querySelector('.toast-message');
+            if (existingToast) existingToast.remove();
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast-message fixed bottom-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg z-50 animate-fade-in';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 2000);
+        }
+
+        // 相关推荐点击事件
+        document.querySelectorAll('.card-hover').forEach(card => {
+            card.addEventListener('click', function() {
+                const newsId = parseInt(this.getAttribute('data-news-id'));
+                window.location.href = `news-detail.html?id=${newsId}`;
+            });
+        });
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 加载新闻详情
+            loadNewsDetail();
+            
+            // 页面过渡动画
+            setTimeout(() => {
+                document.body.classList.add('fade-in');
+            }, 100);
+            
+            // 键盘导航支持
+            document.addEventListener('keydown', function(e) {
+                if (!currentNews) return;
+                if (e.key === 'ArrowLeft' && currentImageIndex > 0) {
+                    switchImage(currentImageIndex - 1);
+                } else if (e.key === 'ArrowRight' && currentImageIndex < currentNews.images.length - 1) {
+                    switchImage(currentImageIndex + 1);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

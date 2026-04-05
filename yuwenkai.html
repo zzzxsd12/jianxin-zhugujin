@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宇文恺 - 中国古代建筑成就</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B4513',
+                        secondary: '#D2B48C',
+                        accent: '#CD853F',
+                        dark: '#5D2E00',
+                        light: '#F5F5DC'
+                    },
+                    fontFamily: {
+                        traditional: ['SimSun', 'STSong', 'serif'],
+                        sans: ['Montserrat', 'sans-serif']
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            }
+            .bg-scroll {
+                background-attachment: fixed;
+                background-position: center;
+                background-repeat: no-repeat;
+                background-size: cover;
+            }
+            .custom-scrollbar {
+                scrollbar-width: thin;
+                scrollbar-color: #8B4513 #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 8px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: #F5F5DC;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background-color: #8B4513;
+                border-radius: 20px;
+                border: 3px solid #F5F5DC;
+            }
+            .text-gradient {
+                background: linear-gradient(90deg, #8B4513, #CD853F);
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+            }
+            .fade-in {
+                opacity: 0;
+                transform: translateY(20px);
+                transition: opacity 1s ease-out, transform 1s ease-out;
+            }
+            .fade-in.active {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            .page-transition {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+                z-index: 9999;
+                opacity: 0;
+                transform: scale(0);
+                transform-origin: var(--x, 50%) var(--y, 50%);
+                transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1), transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+                pointer-events: none;
+                overflow: hidden;
+            }
+            .page-transition::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-image: 
+                    linear-gradient(rgba(100, 100, 100, 0.3) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(100, 100, 100, 0.3) 1px, transparent 1px);
+                background-size: 50px 50px;
+                z-index: 1;
+                animation: gridMove 2s linear infinite;
+            }
+            .page-transition::after {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(200, 200, 200, 0.6) 0%, transparent 70%);
+                z-index: 2;
+                animation: pulse 1.5s ease-out infinite;
+            }
+            .page-transition.active {
+                opacity: 1;
+                transform: scale(1.5);
+                pointer-events: all;
+            }
+            .page-transition.loaded {
+                opacity: 0;
+                transform: scale(0);
+            }
+            @keyframes gridMove {
+                0% { transform: translate(0, 0); }
+                100% { transform: translate(50px, 50px); }
+            }
+            @keyframes pulse {
+                0% { transform: scale(0.5); opacity: 0.8; }
+                100% { transform: scale(1); opacity: 0; }
+            }
+        }
+    </style>
+    <style>
+        body {
+            font-family: 'SimSun', 'STSong', serif;
+            background-color: #F5F5DC;
+            color: #333;
+        }
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #CD853F;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+      
+        .banner-section {
+            position: relative;
+            height: 60vh;
+            background-image: url('宇文恺背景图.jpg'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .banner-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.45); /* 渐变遮罩，让文字更清晰 */
+            z-index: 0;
+        }
+        .banner-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="custom-scrollbar">
+    <!-- 页面过渡动画 -->
+    <div class="page-transition"></div>
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 md:px-24 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-xl md:text-2xl font-bold">中国古代建筑成就</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="javascript:window.history.back()" class="nav-link text-lg flex items-center">
+                        <i class="fa fa-arrow-left mr-1"></i> 回退
+                    </a>
+                    <a href="achievements.html" class="nav-link text-lg">首页</a>
+                    <a href="ancient-architecture-news.html" class="nav-link text-lg">建筑新闻</a>
+                    <a href="achievements.html" class="nav-link text-lg">建筑成就</a>
+                    <a href="scientists.html" class="nav-link text-lg">杰出科学家</a>
+                    <a href="works.html" class="nav-link text-lg">建筑著作</a>
+                    <a href="culture.html" class="nav-link text-lg">建筑文化</a>
+                    <a href="chinese-architecture-3d.html" class="nav-link text-lg">基础结构展示</a>
+                </div>
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-white focus:outline-none">
+                        <i class="fa fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-primary">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="javascript:window.history.back()" class="nav-link py-2 text-lg flex items-center">
+                    <i class="fa fa-arrow-left mr-1"></i> 回退
+                </a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">首页</a>
+                <a href="ancient-architecture-news.html" class="nav-link py-2 text-lg">建筑新闻</a>
+                <a href="achievements.html" class="nav-link py-2 text-lg">建筑成就</a>
+                <a href="scientists.html" class="nav-link py-2 text-lg">杰出科学家</a>
+                <a href="works.html" class="nav-link py-2 text-lg">建筑著作</a>
+                <a href="culture.html" class="nav-link py-2 text-lg">建筑文化</a>
+                <a href="chinese-architecture-3d.html" class="nav-link py-2 text-lg">基础结构展示</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 横幅部分：宇文恺背景图，气派拉满 -->
+    <section class="banner-section">
+        <div class="banner-content">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">宇文恺</h1>
+            <p class="text-xl md:text-2xl">隋朝杰出建筑家、城市规划师</p>
+        </div>
+    </section>
+
+    <!-- 主要内容 -->
+    <section class="py-16 bg-light">
+        <div class="container mx-auto px-4 md:px-24">
+            <div class="bg-white rounded-lg shadow-lg p-8">
+            <!-- 图文排版部分：右侧保留宇文恺人物图，和banner彻底不重复 -->
+            <div class="mb-16 flex flex-col md:flex-row gap-6">
+                <!-- 左侧文字（有颜色区域） -->
+                <div class="bg-[#DEC4A0] p-6 rounded-lg md:w-1/2" style="height: 11cm; overflow: auto;">
+                    <h2 class="text-2xl font-bold mb-8 text-[#3C2814]" style="font-family: 'Ma Shan Zheng', cursive;">人物简介</h2>
+                    <div class="text-[#4B3723]" style="font-family: 'Noto Serif SC', serif;">
+                        <p class="text-lg mb-4">
+                            宇文恺（555年-612年），隋朝著名建筑家、城市规划师，字安乐，代郡武川（今内蒙古武川西）人。他出身于武将世家，却喜爱读书，擅长工艺，尤其在建筑方面有卓越成就。
+                        </p>
+                        <p class="text-lg mb-4">
+                            宇文恺是中国古代城市规划的先驱，他设计的大兴城（今西安）和洛阳城，制定了严格的城市规划制度，对中国古代城市建设产生了深远影响。
+                        </p>
+                        <p class="text-lg mb-4">
+                            他的城市规划思想和建筑技术为后世所继承和发展，成为中国古代文化的重要组成部分。
+                        </p>
+                    </div>
+                </div>
+                <!-- 右侧图片：保留宇文恺水墨人物图，和banner完全不重复 -->
+                <div class="md:w-1/2 p-6">
+                    <div class="mb-4">
+                        <img src="宇文恺.jpg" alt="宇文恺" class="w-full h-auto max-h-96 object-contain rounded-lg shadow-lg">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基本信息 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">基本信息</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-calendar text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">出生日期</h3>
+                                <p class="text-gray-700">555年</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-calendar-times-o text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">逝世日期</h3>
+                                <p class="text-gray-700">612年</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-map-marker text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">籍贯</h3>
+                                <p class="text-gray-700">代郡武川（今内蒙古武川西）</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-briefcase text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">职业</h3>
+                                <p class="text-gray-700">建筑家、城市规划师</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-history text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">朝代</h3>
+                                <p class="text-gray-700">隋朝</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-star text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-1">主要成就</h3>
+                                <p class="text-gray-700">设计大兴城、洛阳城</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史贡献 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">历史贡献</h2>
+                <div class="bg-[#f8f4ed] p-8 rounded-lg">
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <img src="大兴城.jpg" alt="大兴城" class="w-full h-64 object-cover rounded-lg shadow">
+                            </div>
+                            <div class="md:w-2/3">
+                                <h3 class="text-2xl font-bold mb-4 text-primary">设计大兴城</h3>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    宇文恺设计的大兴城（今西安）是中国古代城市规划的典范，采用了棋盘式布局，将城市分为宫城、皇城和外郭城三部分。
+                                </p>
+                                <p class="text-gray-700 leading-relaxed">
+                                    大兴城布局严谨，街道整齐，功能分区明确，交通便利，对后世中国城市规划产生了深远影响。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <img src="洛阳城.jpg" alt="洛阳城" class="w-full h-64 object-cover rounded-lg shadow">
+                            </div>
+                            <div class="md:w-2/3">
+                                <h3 class="text-2xl font-bold mb-4 text-primary">设计洛阳城</h3>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    宇文恺还设计了洛阳城，同样采用了严谨的城市规划，体现了他的城市规划思想和建筑技术。
+                                </p>
+                                <p class="text-gray-700 leading-relaxed">
+                                    洛阳城的设计同样注重功能分区和交通便利，成为中国古代城市规划的重要范例。
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3">
+                                <img src="仁寿宫.jpg" alt="仁寿宫" class="w-full h-64 object-cover rounded-lg shadow">
+                            </div>
+                            <div class="md:w-2/3">
+                                <h3 class="text-2xl font-bold mb-4 text-primary">建造宫殿工程</h3>
+                                <p class="text-gray-700 leading-relaxed mb-4">
+                                    宇文恺还主持建造了许多重要的建筑工程，如仁寿宫、显仁宫等，展现了中国古代建筑的高超技艺。
+                                </p>
+                                <p class="text-gray-700 leading-relaxed">
+                                    这些宫殿建筑不仅规模宏大，而且工艺精湛，体现了宇文恺在建筑设计和施工方面的卓越才能。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 建筑理念 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">建筑理念</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-map text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-center text-primary">城市规划思想</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            宇文恺注重城市规划的合理性和科学性，强调城市功能的分区和交通的便利。他设计的城市采用棋盘式布局，将城市分为宫城、皇城和外郭城三部分，这种布局对后世中国城市规划产生了深远影响。
+                        </p>
+                    </div>
+                    <div class="card bg-white rounded-lg shadow p-6">
+                        <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fa fa-cogs text-white text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-center text-primary">建筑技术创新</h3>
+                        <p class="text-gray-700 leading-relaxed">
+                            宇文恺在建筑技术方面也有创新，他注重建筑的实用性和美观性，采用了先进的建筑技术和材料，提高了建筑的质量和耐久性。他的建筑技术为后世所继承和发展。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文化价值 -->
+            <div class="mb-16">
+                <h2 class="text-3xl font-bold mb-6 text-primary" style="font-family: 'Ma Shan Zheng', cursive;">文化价值</h2>
+                <div class="bg-white rounded-lg shadow p-8">
+                    <p class="text-gray-700 leading-relaxed mb-6 text-lg">
+                        宇文恺不仅是中国古代杰出的建筑家，也是中国古代城市规划的先驱。他的城市规划思想和建筑技术对后世产生了深远影响，成为中国古代文化的重要组成部分。
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">城市规划先驱</h4>
+                                <p class="text-gray-700">宇文恺是中国古代城市规划的先驱，他的城市规划思想和方法为后世城市规划奠定了基础。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">建筑技术创新</h4>
+                                <p class="text-gray-700">宇文恺在建筑技术方面的创新，推动了中国古代建筑技术的发展，为后世建筑技术的进步奠定了基础。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">文化遗产</h4>
+                                <p class="text-gray-700">宇文恺的建筑作品和城市规划思想，成为中国古代文化的重要遗产，对研究中国古代建筑和城市规划具有重要价值。</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                <i class="fa fa-arrow-right text-white text-sm"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold mb-2">现代启示</h4>
+                                <p class="text-gray-700">宇文恺的城市规划思想和建筑理念，对现代城市规划和建筑设计仍然具有重要的启示意义。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部按钮 -->
+            <div class="mt-12 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                <a href="scientists.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#8B4513; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-arrow-left mr-3"></i> 返回杰出科学家
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+                <a href="achievements.html" class="inline-flex items-center justify-center px-6 md:px-8 py-3 md:py-4 rounded-lg text-white transition-all duration-300 hover:bg-opacity-90 hover:shadow-lg hover:-translate-y-1 relative overflow-hidden group" style="background:#6B3410; font-family:'SimSun','STSong',serif;">
+                    <span class="relative z-10 flex items-center">
+                        <i class="fa fa-home mr-3"></i> 返回首页
+                    </span>
+                    <span class="absolute inset-0 bg-white bg-opacity-20 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></span>
+                </a>
+            </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚版权区 -->
+    <footer class="bg-primary text-white py-8">
+        <div class="container mx-auto px-4 md:px-24 text-center">
+            <p class="mb-4">Copyright © 中国古代建筑成就. All rights reserved.</p>
+            <div class="flex justify-center items-center space-x-4">
+                <span class="flex items-center">
+                    <i class="fa fa-tiktok text-2xl mr-2"></i>
+                    <span>抖音号: 95902792911</span>
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 移动端菜单切换
+        document.getElementById('menu-toggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 滚动动画
+        function checkFade() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+        
+        // 初始检查
+        window.addEventListener('load', checkFade);
+        // 滚动时检查
+        window.addEventListener('scroll', checkFade);
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+        
+        // 卡片悬停效果增强
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+                this.style.boxShadow = '0 15px 30px rgba(0,0,0,0.15)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+            });
+        });
+    </script>
+    <script src="transition.js"></script>
+</body>
+</html>
